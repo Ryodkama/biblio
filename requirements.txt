@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+mysql-connector-python
+requests
+pytest
+sqlalchemy
+google-genai
+pydantic>=1.8.2
+langchain

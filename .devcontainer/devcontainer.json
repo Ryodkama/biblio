@@ -1,0 +1,25 @@
+{
+    "name": "ai-platform",
+    "dockerComposeFile": [
+        "../docker-compose.yaml",
+        "./docker-compose.dev.yaml"
+    ],
+    "service": "app",
+    "workspaceFolder": "/app",
+    "postCreateCommand": "pip install --user -r requirements.txt",
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.shell.linux": "/bin/bash"
+            },
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "MS-CEINTL.vscode-language-pack-ja",
+                "vscodevim.vim",
+                "charliermarsh.ruff",
+                "ms-azuretools.vscode-docker"
+            ]
+        }
+    }
+}

@@ -1,1 +1,71 @@
 # biblio
+
+## AI 情報収集および通知アプリケーション(修正予定)
+
+このアプリケーションは、AI 関連の情報を自動で収集し、Slack や LINE などの通知サービスを通じてユーザーに提供します。以下に、プロジェクトの設計手順とディレクトリ構成を示します。
+
+## 主要技術
+
+- **Python**: アプリケーションの主要なプログラミング言語
+- **Docker**: コンテナ化による環境構築
+- **Kubernetes**: コンテナのオーケストレーション
+- **Google Cloud Platform (GCP)**: クラウドサービスの利用
+- **Slack API**: 通知サービスの一つ
+- **LINE Messaging API**: 通知サービスの一つ
+
+## ディレクトリ構成
+
+プロジェクトのディレクトリ構造は以下の通りです。
+
+```plaintext
+# プロジェクト構造
+
+プロジェクトのディレクトリ構造は以下の通りです。
+
+```
+
+# 開発環境の構築
+
+## 共通
+
+1. **必要なパッケージをインストールする**
+
+   ```bash
+   # 開発に必要なツールをインストールします。
+    make setup
+
+    brew install direnv
+   ```
+
+## devcontainer
+
+1. **GUI 上**
+
+   vscode 上でコンテナを再度開くを選択してください
+
+2. **CLI 上**
+   VSCode のコマンドパレットから Dev Containers: Install devcontainer CLI を選択し実行します。
+
+   画面上でパスを指定する許可とパスワードなどを入力して入れてください。
+
+   VSCode からインストールした場合には devcontainer open コマンドが使用できます。
+
+   コマンドパレットの開き方は Windows／Linux では［Ctrl］＋［Shift］＋［P］キー、macOS では［Command］＋［Shift］＋［P］キー
+
+   その後以下のコマンドを実行して devcontainer を起動します。
+
+   ```bash
+   # devcontainerを立ち上げる
+   devcontainer up --workspace-folder .
+
+   # devcontainerを開く
+   devcontainer open .
+
+   # devcontainerに入る
+   devcontainer exec --workspace-folder . bash
+
+   # devcontainerを停止する
+   devcontainer down --workspace-folder .
+
+
+   ```

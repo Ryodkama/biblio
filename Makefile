@@ -1,0 +1,38 @@
+# Makefile
+
+# プロジェクト名
+PROJECT_NAME = biblio	
+
+# ネットワークの作成
+.PHONY: create-network
+create-network:
+	@echo "Running network setup..."
+	./scripts/setup-docker-network.sh
+
+.PHONY: install
+install:
+	@echo "Installing Python dependencies..."
+	
+
+# セットアップ（ネットワーク作成からコンテナ起動、依存関係のインストールまで）
+.PHONY: setup
+setup: 
+	make create-network
+
+# ログの確認
+.PHONY: docker-logs
+docker-logs:
+	@echo "Showing Docker logs..."
+	docker-compose logs -f
+
+# コンテナを一旦停止
+.PHONY: docker-stop
+docker-stop:
+	@echo "Stopping containers..."
+	docker-compose stop
+
+# クリーンアップ（コンテナ、ボリュームを削除）
+.PHONY: docker-clean
+docker-lean:
+	@echo "Cleaning up..."
+	docker-compose down --volumes --remove-orphans

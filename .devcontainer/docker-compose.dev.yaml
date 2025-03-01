@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  app:
+    build:
+      context: ./.devcontainer/
+      dockerfile: Dockerfile.dev
+    user: "vscode"
+
+  mysql:
+    # mysql サービスを無効化するために空の設定にする
+    image: ""
+    container_name: ""
+    command: ""
