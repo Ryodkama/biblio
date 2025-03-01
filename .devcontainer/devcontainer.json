@@ -1,5 +1,5 @@
 {
-    "name": "ai-platform",
+    "name": "biblio",
     "dockerComposeFile": [
         "../docker-compose.yaml",
         "./docker-compose.dev.yaml"
