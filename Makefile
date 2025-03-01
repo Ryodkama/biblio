@@ -18,6 +18,7 @@ install:
 .PHONY: setup
 setup: 
 	make create-network
+	make git-setup
 
 # ログの確認
 .PHONY: docker-logs
@@ -36,3 +37,8 @@ docker-stop:
 docker-lean:
 	@echo "Cleaning up..."
 	docker-compose down --volumes --remove-orphans
+
+.PHONY: git-setup
+git-setup:
+	@echo "Setting up Git hooks..."
+	./scripts/git/setup-git-hooks.sh

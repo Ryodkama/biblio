@@ -44,6 +44,7 @@
    vscode 上でコンテナを再度開くを選択してください
 
 2. **CLI 上**
+
    VSCode のコマンドパレットから Dev Containers: Install devcontainer CLI を選択し実行します。
 
    画面上でパスを指定する許可とパスワードなどを入力して入れてください。
@@ -63,9 +64,8 @@
 
    # devcontainerに入る
    devcontainer exec --workspace-folder . bash
-
-   # devcontainerを停止する
-   devcontainer down --workspace-folder .
-
-
    ```
+
+3. **devcontainer の閉じ方**
+
+devcontainer を閉じるには左下のリモートウインドウオプションからリモートを閉じるを選択してください。

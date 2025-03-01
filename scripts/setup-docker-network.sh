@@ -9,7 +9,7 @@ echo "--------------------------"
 
 
 # 必要なネットワークがすでに存在するか確認して、存在しない場合のみ作成
-if ! docker network ls | grep -q "backend-network"; then
+if ! docker network ls | grep -q "backend"; then
   echo "Creating backend network..."
   docker network create backend
 else
