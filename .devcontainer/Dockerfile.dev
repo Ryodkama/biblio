@@ -48,6 +48,9 @@ RUN echo 'export PS1="\[\033[01;32m\]\u@\h\[\033[01;33m\] \w \[\033[01;31m\]\$(_
 # Set the working directory in the container
 WORKDIR /biblio
 
+# Install ruff as formatter
+RUN pip install ruff
+
 # Copy requirements file
 COPY ./requirements.txt requirements.txt
 

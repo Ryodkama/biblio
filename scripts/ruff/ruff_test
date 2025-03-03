@@ -1,0 +1,37 @@
+# 1. 不要なインポート
+import os
+import sys
+import math  # 使用していないのにインポートされている
+
+# 2. 行の長さ制限を超えるコード
+some_very_long_variable_name_that_exceeds_the_maximum_line_length = "This is a really long string that is definitely going to exceed the line length limit for Ruff."
+
+# 3. 不要な空白
+def foo(   ):
+    pass
+
+
+# 4. セミコロンを使った行の区切り
+x = 10; y = 20
+
+# 5. 不適切なインデント
+def my_function():
+  print("This is incorrect indentation.")  # 予期されるインデント幅はスペース4つだが、2つ
+
+# 6. 未使用の変数
+def example_function():
+    a = 5
+    b = 10
+    c = 15
+    # 'c' is assigned but never used.
+    return a + b
+
+# 7. ダブルクオートとシングルクオートの不統一
+string1 = "Hello"
+string2 = 'World'
+
+# 8. 不適切な変数名（スネークケースではなくキャメルケース）
+def someFunction():
+    variableOne = 5
+    variableTwo = 10
+    return variableOne + variableTwo

@@ -3,7 +3,7 @@
     "configurations": [
         {
             "name": "Python: FastAPI",
-            "type": "python",
+            "type": "debugpy",
             "request": "launch",
             "module": "uvicorn",
             "args": [
@@ -18,9 +18,14 @@
             "env": {
                 "PYTHONPATH": "${workspaceFolder}"
             },
-            "debugOptions": [
-                "RedirectOutput"
-            ]
         }
-    ]
+    ],
+    "[python]": {
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.fixAll": "explicit",
+            "source.organizeImports": "explicit"
+        },
+        "editor.defaultFormatter": "charliermarsh.ruff"
+    }
 }
