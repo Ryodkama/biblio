@@ -37,6 +37,26 @@
     brew install direnv
    ```
 
+2. git の補完設定
+
+   ```bash
+   # bashの場合
+   # `git-completion.bash` をダウンロード
+   curl https://raw.githubusercontent.com/git/git/master/contrib/completion/git-completion.bash -o ~/.git-completion.bash
+
+   # bash 用に `.bashrz` に追加
+   echo "autoload -Uz compinit && compinit" >> ~/.bashrc
+   echo "source ~/.git-completion.bash" >> ~/.bashrc
+
+   # zshの場合
+   echo "autoload -Uz compinit && compinit" >> ~/.zshrc
+
+   # 設定を適用
+   source ~/.bashrc
+   # or
+   source ~/.zshrc
+   ```
+
 ## devcontainer
 
 1. **GUI 上**
