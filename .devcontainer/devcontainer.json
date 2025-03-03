@@ -5,8 +5,14 @@
         "./docker-compose.dev.yaml"
     ],
     "service": "app",
-    "workspaceFolder": "/app",
+    "workspaceFolder": "/biblio",
     "postCreateCommand": "pip install --user -r requirements.txt",
+    "features": { // git と sshd を追加
+        "ghcr.io/devcontainers/features/git:1": {
+            "version": "latest"
+        },
+        "ghcr.io/devcontainers/features/sshd:1": {}
+    },
     "customizations": {
         "vscode": {
             "settings": {
