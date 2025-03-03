@@ -42,3 +42,15 @@ docker-lean:
 git-setup:
 	@echo "Setting up Git hooks..."
 	./scripts/git/setup-git-hooks.sh
+
+# formatter を実行
+.PHONY: ruff-format
+ruff-format:
+	@echo "Running Ruffus format..."
+	ruff format .
+
+# linter を実行
+.PHONY: ruff-lint
+ruff-lint:
+	@echo "Running Ruffus lint..."
+	ruff check .
