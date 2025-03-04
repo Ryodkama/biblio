@@ -1,14 +1,20 @@
-version: "3.8"
-
 services:
-  app:
+  workspace:
     build:
-      context: ./.devcontainer/
-      dockerfile: Dockerfile.dev
+      context: ..
+      dockerfile: ./.devcontainer/Dockerfile.dev
+      target: dev
+    platform: linux/amd64
     user: "vscode"
-
-  mysql:
-    # mysql サービスを無効化するために空の設定にする
-    image: ""
-    container_name: ""
-    command: ""
+    container_name: workspace
+    tty: true
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../:/biblio
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_DATABASE=mydb
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=rootpassword

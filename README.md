@@ -84,6 +84,25 @@
    source ~/.zshrc
    ```
 
+3. uv をインストールする
+
+   ```bash
+   # curlを使ってインストールする
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   # or
+   brew install uv
+
+   # bash
+   echo 'eval "$(uv generate-shell-completion bash)"' >> ~/.bashrc
+
+    # zsh
+   echo 'eval "$(uv generate-shell-completion zsh)"' >> ~/.zshrc
+
+   source ~/.bashrc
+   source ~/.zshrc
+
+   ```
+
 ## devcontainer
 
 1. **GUI 上**
