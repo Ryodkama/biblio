@@ -1,25 +1,25 @@
 {
     "name": "biblio",
     "dockerComposeFile": [
-        "../docker-compose.yaml",
-        "./docker-compose.dev.yaml"
+        "docker-compose.dev.yaml"
     ],
-    "service": "app",
+    "service": "workspace",
     "workspaceFolder": "/biblio",
-    "postCreateCommand": "pip install --user -r requirements.txt",
-    "features": { // git と sshd を追加
-        "ghcr.io/devcontainers/features/git:1": {
-            "version": "latest"
-        },
-        "ghcr.io/devcontainers/features/sshd:1": {}
-    },
     "customizations": {
         "vscode": {
             "settings": {
                 "terminal.integrated.shell.linux": "/bin/bash",
                 "editor.formatOnSave": true,
                 "editor.codeActionsOnSave": {
-                    "source.fixAll": true
+                    "source.fixAll.ruff": "explicit",
+                    "source.organizeImports.ruff": "explicit"
+                },
+                "files.insertFinalNewline": true,
+                "terminal.integrated.defaultProfile.linux": "zsh",
+                "terminal.integrated.profiles.linux": {
+                    "zsh": {
+                        "path": "/bin/zsh"
+                    }
                 },
                 "python.linting.enabled": true,
                 "python.linting.ruffEnabled": true,

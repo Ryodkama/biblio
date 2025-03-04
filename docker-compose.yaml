@@ -5,13 +5,14 @@ services:
     build:
       context: .
       dockerfile: build/Dockerfile.dev
+      target: dev
     container_name: app
     tty: true
     platform: linux/amd64
     ports:
       - "8000:8000"
     volumes:
-      - ./:/app
+      - ./:/biblio
     depends_on:
       - mysql
     environment:
