@@ -102,6 +102,29 @@
    source ~/.zshrc
 
    ```
+4. ローカルのPython仮想環境を構築する
+   ```bash
+   # uvを使ってローカルのPython仮想環境を作ります
+   make setup-local-python-env.sh
+
+   # 仮想環境に入る時のコマンド
+   source .venv/bin/activate
+
+   # 仮想環境を出る時のコマンド
+   deactivate
+
+   # 動作確認
+   ## pythonファイルへの変換(フォーマッターの回避のため)
+   scripts/local-python-venv/test-local-envを
+   scripts/local-python-venv/test-local-env.pyに変更
+   ## 仮想環境を有効化
+   source .venv/bin/activate
+   ## 仮想環境が適切に動作するか確認
+   python scripts/local-python-venv/test-local-env.py
+   ## 仮想環境を無効化
+   deactivate
+   ```
+
 
 ## devcontainer
 
