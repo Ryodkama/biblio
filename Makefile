@@ -60,6 +60,7 @@ ruff-lint:
 docker-build:
 	./build/docker-build.sh
 
+# mac用のdockerイメージのビルド
 .PHONY: docker-build-mac
 docker-build-mac:
 	DOCKER_DEFAULT_PLATFORM=linux/amd64 ./build/docker-build.sh
