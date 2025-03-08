@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "biblio"
 version = "0.1.0"
+requires-python = "==3.12.*"
 description = "A web application using FastAPI and MySQL"
 dependencies = [
     "fastapi",
