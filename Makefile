@@ -54,3 +54,13 @@ ruff-format:
 ruff-lint:
 	@echo "Running Ruffus lint..."
 	ruff check .
+
+.PHONY: setup-local-python-env
+setup-local-python-env:
+	@echo "Setting up local Python environment..."
+	./scripts/setup-local-python-env.sh
+
+.PHONY: remove-local-python-env
+remove-local-python-env:
+	@echo "Removing local Python environment..."
+	rm -rf .venv
