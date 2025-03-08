@@ -54,3 +54,12 @@ ruff-format:
 ruff-lint:
 	@echo "Running Ruffus lint..."
 	ruff check .
+
+# dockerイメージのビルド
+.PHONY: docker-build
+docker-build:
+	./build/docker-build.sh
+
+.PHONY: docker-build-mac
+docker-build-mac:
+	DOCKER_DEFAULT_PLATFORM=linux/amd64 ./build/docker-build.sh
