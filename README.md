@@ -62,6 +62,12 @@
 
     brew install direnv
     # brew install ruff
+
+   # direnvをシェルに設定
+   # zshの場合
+   echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc
+   # bashの場合
+   echo 'eval "$(direnv hook zsh)"' >> ~/.bashrc
    ```
 
 2. git の補完設定
@@ -102,6 +108,19 @@
    source ~/.zshrc
 
    ```
+4. ローカルのPython仮想環境を構築する
+   ```bash
+   # TODO:.envrc.templateの差分を.envrcに反映するスクリプトを実装したらここは消す
+   # ルートディレクトリの.envrcに以下の内容を書き込んでPythonの環境を指定する
+   source .venv/bin/activate
+
+   # uvを使ってローカルのPython仮想環境を作り，仮想環境に入ります．
+   make setup-local-python-env
+
+   # 仮想環境を削除するコマンド
+   make remove-local-python-env
+   ```
+
 
 ## devcontainer
 
