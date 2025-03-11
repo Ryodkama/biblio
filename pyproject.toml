@@ -15,7 +15,9 @@ dependencies = [
     "sqlalchemy",
     "google-genai",
     "pydantic>=1.8.2",
-    "langchain"
+    "langchain",
+    "dotenv",
+    "aiomysql",
 ]
 
 [project.optional-dependencies]
@@ -57,7 +59,7 @@ exclude = [
     "venv",               # 仮想環境ディレクトリの別名
 ]
 
-line-length = 130
+line-length = 150
 # インデントの幅を4スペースに設定
 indent-width = 4
 
