@@ -30,6 +30,10 @@ class TagId(str):
 
 
 class Tag(BaseModel):
+    model_config = {
+        "arbitrary_types_allowed": True,
+    }
+
     id: TagId
     name: str
 
@@ -39,11 +43,15 @@ class Tag(BaseModel):
 
 
 class ArticleSource(BaseModel):
+    model_config = {
+        "arbitrary_types_allowed": True,
+    }
+
     id: SourceId
     name: str
     url: HttpUrl
     type: str  # "rss" or "api"
-    config: type.Dict[str, Any] = {}
+    config: dict[str, Any] = {}
     created_at: datetime = Field(default_factory=datetime.now)
 
     @classmethod
@@ -53,11 +61,15 @@ class ArticleSource(BaseModel):
             name=name,
             url=url,
             type=source_type,
-            config=config,
+            config=config or {},
         )
 
 
 class Article(BaseModel):
+    model_config = {
+        "arbitrary_types_allowed": True,
+    }
+
     id: ArticleId
     title: str
     content: str
@@ -65,8 +77,8 @@ class Article(BaseModel):
     published_at: datetime
     source_id: SourceId
     summary: str | None = None
-    tags: type.List[TagId] = []
-    vector_embedding: type.List[float] | None = None
+    tags: list[TagId] = []
+    vector_embedding: list[float] | None = None
     created_at: datetime = Field(default_factory=datetime.now)
 
     @classmethod

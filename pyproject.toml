@@ -18,6 +18,8 @@ dependencies = [
     "langchain",
     "dotenv",
     "aiomysql",
+    "greenlet",
+    "cryptography",
 ]
 
 [project.optional-dependencies]
@@ -71,10 +73,15 @@ ignore = [
     "D1",    # undocumented
     "D203",  # one blank line before class
     "D213",  # multi-line summary second line
+    "D400",  # first line should end with a period
+    "D415",  # first line should end with a period
+    "B008",  # do not perform function calls in argument defaults
     "TD001", # invalid todo tag
     "TD002", # missing todo author
     "TD003", # missing todo link
     "PD011", # pandas use of dot values
+    "S106",  # use of assert detected
+    "FIX002", # todo is not formatted correctly
 ]
 # 自動修正ができないルールは設定しない
 unfixable = [
@@ -87,6 +94,9 @@ fixable = ["ALL"]
 
 # アンダースコアで始まる変数は未使用変数として扱わない設定
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.lint.pylint]
+max-args = 10
 
 [tool.ruff.format]
 # Blackと同様に、文字列はダブルクォートで囲む

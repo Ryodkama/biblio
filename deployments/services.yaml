@@ -1,0 +1,7 @@
+services:
+  # 記事収集サービス
+  article_collector:
+    enabled: true
+    endpoints:
+      - path: "/api/article_collector"
+        enabled: true
