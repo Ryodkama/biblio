@@ -1,33 +1,25 @@
 import contextlib
 from collections.abc import AsyncGenerator
 
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 Base = declarative_base()
 
-class DatabaseConfig:
-    def __init__(
-        self,
-        host: str,
-        port: int,
-        user: str,
-        password: str,
-        database: str,
-        pool_size: int = 5,
-        max_overflow: int = 10,
-        pool_timeout: int = 30,
-        pool_recycle: int = 1800,
-    ) -> None:
-        self.host = host
-        self.port = port
-        self.user = user
-        self.password = password
-        self.database = database
-        self.pool_size = pool_size
-        self.max_overflow = max_overflow
-        self.pool_timeout = pool_timeout
-        self.pool_recycle = pool_recycle
+
+class DatabaseConfig(BaseModel):
+    """データベース設定のPydanticモデル"""
+
+    host: str = "localhost"
+    port: int = 3306
+    user: str = "root"
+    password: str = "password"
+    database: str = "mydb"
+    pool_size: int = 5
+    max_overflow: int = 10
+    pool_timeout: int = 30
+    pool_recycle: int = 1800
 
     @property
     def connection_string(self) -> str:

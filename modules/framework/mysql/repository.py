@@ -7,6 +7,7 @@ from sqlalchemy.orm import DeclarativeBase
 T = TypeVar("T")
 M = TypeVar("M", bound=DeclarativeBase)
 
+
 class Repository(Generic[T, M]):
     """Generic repository pattern implementation."""
 

@@ -15,6 +15,7 @@ article_tag = Table(
     Column("tag_id", String(36), ForeignKey("tags.id"), primary_key=True),
 )
 
+
 class ArticleSourceModel(AsyncAttrs, Base):
     __tablename__ = "article_sources"
 

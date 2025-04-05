@@ -20,11 +20,7 @@ class ArticleRepository(Repository[Article, ArticleModel]):
         return self._to_entity(model) if model else None
 
     async def find_by_source_id(self, source_id: SourceId) -> list[Article]:
-        statement = (
-            select(self.model_class)
-            .where(self.model_class.source_id == source_id)
-            .options(selectinload(self.model_class.tags))
-        )
+        statement = select(self.model_class).where(self.model_class.source_id == source_id).options(selectinload(self.model_class.tags))
         result = await self.session.execute(statement)
         models = result.scalars().all()
         return [self._to_entity(model) for model in models]

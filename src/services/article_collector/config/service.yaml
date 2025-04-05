@@ -1,0 +1,59 @@
+name: article_collector
+public_enabled: true
+internal_enabled: true
+timeout: 60
+log_level: info
+dependencies: []
+
+settings:
+  description: 記事収集と管理のためのサービス
+  version: 1.0.0
+
+  # 記事取得先URLリスト
+  sources:
+    - name: Tech News
+      url: https://api.example.com/tech-news
+      enabled: true
+      fetch_interval: 1800
+      timeout: 30
+      retry_count: 3
+    - name: Science Blog
+      url: https://api.example.com/science-blog
+      enabled: true
+      fetch_interval: 3600
+      timeout: 30
+      retry_count: 3
+    - name: Business Updates
+      url: https://api.example.com/business
+      enabled: false
+      fetch_interval: 7200
+      timeout: 30
+      retry_count: 3
+
+  database:
+    host: localhost
+    port: 3306
+    user: root
+    password: rootpassword
+    database: mydb
+    pool_size: 5
+    max_overflow: 10
+    pool_timeout: 30
+    pool_recycle: 1800
+
+  # キャッシュ設定
+  cache_enabled: true
+  cache_ttl: 1800
+
+  # ページネーション設定
+  default_page_size: 100
+  max_page_size: 100
+
+  # 記事処理設定
+  auto_categorize: true
+  extract_keywords: true
+  summarize: false
+
+  # 外部API連携設定
+  notify_on_new: false
+  notification_endpoint: null
