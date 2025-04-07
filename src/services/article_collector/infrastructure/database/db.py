@@ -30,13 +30,10 @@ class DatabaseFactory:
             "password": "rootpassword",
             "database": "test",
         }
-        print("````````````````````````````````")
         # 設定が渡された場合は、その値を使用
         config = default_config.copy()
-        print("before",settings)
         if settings is not None:
             config = settings
-            print("after",settings)
 
         # DatabaseConfigオブジェクトを作成
         db_config = config
@@ -89,7 +86,6 @@ async def get_session(request: Request) -> AsyncGenerator[AsyncSession, None]:
     """FastAPI 用セッションプロバイダー"""
     # アプリケーションの状態から設定を取得
     settings = request.app.state.config.settings.get("database", {})
-    print("db 設定",settings)
 
     db = DatabaseFactory.get_database(settings)
     async with db.session() as session:

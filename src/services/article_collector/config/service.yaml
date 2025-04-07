@@ -35,7 +35,7 @@ settings:
     port: 3306
     user: root
     password: rootpassword
-    database: mydb
+    database: article_collector
     pool_size: 5
     max_overflow: 10
     pool_timeout: 30

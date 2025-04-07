@@ -173,7 +173,6 @@ class ConfigBase(Generic[T], ABC):
         if yaml_path:
             try:
                 yaml_config = cls.from_yaml(yaml_path)
-                print(yaml_path,"-----------------", yaml_config)
                 config = cls._merge_configs(config, yaml_config)
             except Exception:
 

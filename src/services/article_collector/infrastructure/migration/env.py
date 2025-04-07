@@ -5,9 +5,10 @@ from pathlib import Path
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from src.services.article_collector.infrastructure.models.models import Base
+from src.services.article_collector.infrastructure.models import Base
 
 # this is the Alembic Config object
+print("Tables in metadata:", Base.metadata.tables.keys())
 config = context.config
 
 # interpret the config file for Python logging

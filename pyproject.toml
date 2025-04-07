@@ -34,6 +34,7 @@ dev = [
 [tool.setuptools]
 
 [tool.ruff]
+
 # 一般的に無視されるディレクトリを除外します。
 exclude = [
     ".bzr",               # Bazaarリポジトリ
@@ -62,6 +63,8 @@ exclude = [
     "node_modules",       # Node.jsの依存パッケージ
     "site-packages",      # Pythonの依存パッケージ
     "venv",               # 仮想環境ディレクトリの別名
+    "**/migration/**",    # マイグレーションファイル
+    "**/__init__.py",     # __init__.pyファイル
 ]
 
 line-length = 200

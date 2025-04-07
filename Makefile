@@ -94,12 +94,7 @@ migration-create:
 # マイグレーションを適用
 .PHONY: migration-upgrade
 migration-upgrade:
-	@if [ -z "$(SERVICE)" ]; then \
-		echo "エラー: SERVICE変数が指定されていません"; \
-		echo "使用例: make migration-upgrade SERVICE=article_collector [REVISION=head]"; \
-		exit 1; \
-	fi
-	$(PYTHON) -m $(MIGRATIONS_CLI) upgrade $(SERVICE) --revision $(REVISION)
+	PYTHONPATH=/Users/ryo/workspace/my-project/biblio alembic -c /Users/ryo/workspace/my-project/biblio/src/services/article_collector/infrastructure/migration/alembic.ini revision --autogenerate -m v0.01
 
 # マイグレーションをロールバック
 .PHONY: migration-downgrade
@@ -149,3 +144,9 @@ migration-direct:
 		exit 1; \
 	fi
 	$(PYTHON) -m $(MIGRATIONS_CLI) direct $(SERVICE) "$(ARGS)"
+
+# サーバーを起動する
+.PHONY: server-start
+server-start:
+	@echo "Starting server..."
+	$(PYTHON) -m modules.framework.src.cmd server start --workers 2

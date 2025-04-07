@@ -21,7 +21,7 @@ class ArticleSourceModel(AsyncAttrs, Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    url: Mapped[str] = mapped_column(String(767), nullable=False, unique=True)
     type: Mapped[str] = mapped_column(String(50), nullable=False)
     config: Mapped[dict] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
@@ -48,7 +48,7 @@ class ArticleModel(AsyncAttrs, Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     title: Mapped[str] = mapped_column(String(512), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    url: Mapped[str] = mapped_column(String(2048), nullable=False, unique=True)
+    url: Mapped[str] = mapped_column(String(767), nullable=False, unique=True)
     published_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     source_id: Mapped[str] = mapped_column(String(36), ForeignKey("article_sources.id"), nullable=False)
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)

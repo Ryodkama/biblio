@@ -30,7 +30,7 @@ services:
     platform: linux/amd64
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: mydb
+      MYSQL_DATABASE: article_collector
     ports:
       - "3306:3306"
     volumes:
