@@ -1,28 +1,28 @@
 version: "3.8"
 
 services:
-  app:
-    build:
-      context: .
-      dockerfile: build/Dockerfile.dev
-      target: dev
-    container_name: app
-    tty: true
-    platform: linux/amd64
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./:/biblio
-    depends_on:
-      - mysql
-    environment:
-      - MYSQL_HOST=mysql
-      - MYSQL_PORT=3306
-      - MYSQL_DATABASE=mydb
-      - MYSQL_USER=root
-      - MYSQL_PASSWORD=rootpassword
-    networks:
-      - backend
+  # app:
+  #   build:
+  #     context: .
+  #     dockerfile: build/Dockerfile.dev
+  #     target: dev
+  #   container_name: app
+  #   tty: true
+  #   platform: linux/amd64
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - ./:/biblio
+  #   depends_on:
+  #     - mysql
+  #   environment:
+  #     - MYSQL_HOST=mysql
+  #     - MYSQL_PORT=3306
+  #     - MYSQL_DATABASE=mydb
+  #     - MYSQL_USER=root
+  #     - MYSQL_PASSWORD=rootpassword
+  #   networks:
+  #     - backend
 
   mysql:
     image: mysql:8.0
@@ -30,7 +30,7 @@ services:
     platform: linux/amd64
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: mydb
+      MYSQL_DATABASE: article_collector
     ports:
       - "3306:3306"
     volumes:

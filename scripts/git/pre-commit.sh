@@ -11,7 +11,7 @@ fi
 echo "Running Ruff checks on staged files..."
 
 # Ruff を実行してフォーマットチェック
-ruff_output=$(echo "$files" | xargs ruff check 2>&1)
+ruff_output=$(echo "$files" | xargs ruff check --force-exclude 2>&1 --config pyproject.toml)
 
 # エラーがない場合のみ表示を変更
 if [[ "$ruff_output" == *"All checks passed!"* ]]; then
