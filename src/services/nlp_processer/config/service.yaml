@@ -1,0 +1,11 @@
+name: nlp_processer
+public_enabled: true
+internal_enabled: true
+timeout: 60
+log_level: info
+dependencies: []
+
+settings:
+  description: 記事の要約文と記事の分類をするためのタグを自動で生成するサービス
+  version: 1.0.0
+  gemini_api_key: ""
