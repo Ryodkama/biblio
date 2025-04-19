@@ -62,6 +62,16 @@ ruff-lint:
 	@echo "Running Ruffus lint..."
 	ruff check .
 
+# dockerイメージのビルド
+.PHONY: docker-build
+docker-build:
+	./build/docker-build.sh
+
+# mac用のdockerイメージのビルド
+.PHONY: docker-build-mac
+docker-build-mac:
+	DOCKER_DEFAULT_PLATFORM=linux/amd64 ./build/docker-build.sh
+
 .PHONY: setup-local-python-env
 setup-local-python-env:
 	@echo "Setting up local Python environment..."
@@ -71,6 +81,7 @@ setup-local-python-env:
 remove-local-python-env:
 	@echo "Removing local Python environment..."
 	rm -rf .venv
+
 
 .PHONY: migration-init
 migration-init:

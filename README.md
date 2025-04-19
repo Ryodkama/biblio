@@ -154,3 +154,18 @@
 3. **devcontainer の閉じ方**
 
 devcontainer を閉じるには左下のリモートウインドウオプションからリモートを閉じるを選択してください。
+
+# Dcokerfile のビルド方法ついて
+
+Dockerfile のビルド方法
+イメージ名は biblio-core で固定している．
+tag は USERNAME にしている．
+USERNAME は.envrc に記述する．
+
+```bash
+# mac以外の場合
+make docker-build
+
+# macの場合
+make docker-build-mac
+```

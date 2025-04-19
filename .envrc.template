@@ -1,3 +1,4 @@
 export QIITA_ACCESS_TOKEN=""
 export GEMINI_API_KEY=""
+export USERNAME=""
 source .venv/bin/activate
