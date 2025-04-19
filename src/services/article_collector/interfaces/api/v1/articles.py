@@ -20,7 +20,7 @@ def get_db_session() -> AsyncSession:
     return get_session()
 
 # 各エンドポイントでセッションを使用する例
-@public_router.get("/{article_id}")
+@public_router.get("/article/{article_id}")
 async def get_article(
     article_id: int,
     request: Request,
