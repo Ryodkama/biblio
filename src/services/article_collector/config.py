@@ -39,9 +39,18 @@ class ArticleServiceConfig(BaseModel):
     notify_on_new: bool = False
     notification_endpoint: HttpUrl | None = None
 
+    api_key: str | None = None
+
     # データベース設定を追加
     database: DatabaseConfig = Field(
-        default_factory=lambda: DatabaseConfig,
+        default_factory=lambda: DatabaseConfig(
+            host="localhost",
+            port=3306,
+            user="",
+            password="",
+            database="",
+            pool_size=5,
+            ),
     )
 
 
@@ -85,16 +94,17 @@ class ArticleCollectorConfig(ConfigBase[ArticleServiceConfig]):
             extract_keywords=True,
             summarize=False,
             notify_on_new=False,
+            api_key=None,
             database=DatabaseConfig(
-            host="localhost",
-            port=3306,
-            user="",
-            password="",
-            database="",
-            pool_size=5,
-            max_overflow=10,
-            pool_timeout=30,
-            pool_recycle=1800,
+                host="localhost",
+                port=3306,
+                user="",
+                password="",
+                database="",
+                pool_size=5,
+                max_overflow=10,
+                pool_timeout=30,
+                pool_recycle=1800,
             ),
         )
 
