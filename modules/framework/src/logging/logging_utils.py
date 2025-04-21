@@ -73,17 +73,19 @@ class ColorFormatter(logging.Formatter):
                 module_color = color
                 break
 
+        # ログレベルの色設定
+        level_color = self.COLORS.get(record.levelname, "")
+        if level_color:
+            log_fmt += f"{level_color}%(levelname)s{RESET} - "
+        else:
+            log_fmt += "%(levelname)s - "
+
         if module_color:
             log_fmt += f"{module_color}%(name)s{RESET} - "
         else:
             log_fmt += "%(name)s - "
+        log_fmt += "%(message)s"
 
-        # ログレベルの色設定
-        level_color = self.COLORS.get(record.levelname, "")
-        if level_color:
-            log_fmt += f"{level_color}%(levelname)s{RESET} - %(message)s"
-        else:
-            log_fmt += "%(levelname)s - %(message)s"
 
         # 新しいフォーマッタを作成して使用
         formatter = logging.Formatter(log_fmt, self.datefmt)
@@ -124,7 +126,7 @@ def setup_logging(
     console_handler.setLevel(level)
 
     # フォーマッタの設定
-    formatter = ColorFormatter(datefmt="%Y-%m-%d %H:%M:%S") if enable_colors else logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+    formatter = ColorFormatter(datefmt="%Y-%m-%d %H:%M:%S") if enable_colors else logging.Formatter("%(asctime)s - %(levelname)s - %(name)s - %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
 
     console_handler.setFormatter(formatter)
     root_logger.addHandler(console_handler)
@@ -135,7 +137,7 @@ def setup_logging(
         file_handler.setLevel(level)
         file_handler.setFormatter(
             logging.Formatter(
-                "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+                "%(asctime)s - %(levelname)s - %(message)s - %(name)s",
                 datefmt="%Y-%m-%d %H:%M:%S",
             ),
         )
