@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from modules.framework.src.server.activator import (
     InternalServerActivator,
@@ -141,6 +142,15 @@ class Server(ServerBase):
             description="Public API endpoints for all services",
             version="1.0.0",
         )
+
+        # CORS設定
+        public_app.add_middleware(
+            CORSMiddleware,
+            allow_origins=["*"],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
         public_app.state.config = service_class.get_config()
 
         # 依存関係順にサービスを初期化し、ルーターを収集
@@ -218,6 +228,14 @@ class Server(ServerBase):
             title=f"{self.config.service_name} Internal API",
             description="Internal API endpoints for all services",
             version="1.0.0",
+        )
+         # CORS設定
+        internal_app.add_middleware(
+            CORSMiddleware,
+            allow_origins=["*"],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
         )
         internal_app.state.config = service_class.get_config()
 

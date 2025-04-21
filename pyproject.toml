@@ -23,6 +23,9 @@ dependencies = [
     "cryptography",
     "typer",
     "alembic",
+    "feedparser",
+    "python-dateutil",
+    "apscheduler",
 ]
 
 [project.optional-dependencies]
