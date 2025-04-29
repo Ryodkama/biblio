@@ -400,13 +400,8 @@ class BibService(Generic[T]):
         """サービス固有の設定を取得する"""
         logger = logging.getLogger(__name__)
         # 設定が未ロードかつ設定クラスが登録されている場合はロード
-        if not cls._service_config and cls._service_config_class:
-            logger.debug("Loading service config as it was not loaded yet")
-            cls._load_service_config()
-        else:
-            # 既にロードされている場合は、その内容をログ出力
-            logger.debug("Using already loaded service config: %s",
-                    cls._service_config.database.database if cls._service_config else None)
+        logger.debug("Loading service config as it was not loaded yet")
+        cls._load_service_config()
 
         return cls._service_config
 

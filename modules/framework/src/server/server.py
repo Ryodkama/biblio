@@ -243,7 +243,6 @@ class Server(ServerBase):
             allow_methods=["*"],
             allow_headers=["*"],
         )
-        internal_app.state.config = service_class.get_config()
 
         # 依存関係順にサービスを初期化し、ルーターを収集
         startup_order = ServiceRegistry.get_service_startup_order()
