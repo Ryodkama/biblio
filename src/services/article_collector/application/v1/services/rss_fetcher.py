@@ -84,7 +84,7 @@ class RSSFetcher:
 
         return not (elapsed_time.days > self.days_threshold)
 
-    def fetch_rss_feeds(self, config: RSSConfig) -> RSSFeedResult:
+    async def fetch_rss_feeds(self, config: RSSConfig) -> RSSFeedResult:
         """
         複数のRSSフィードを取得し、結果をまとめる
 

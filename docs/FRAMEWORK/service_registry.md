@@ -255,7 +255,7 @@ async def startup_db_client(settings: DatabaseConfig | None = None) -> None:
     try:
         # データベースインスタンスを取得
         db = DatabaseFactory.get_database(settings)
-        logger.info("Database connection initialized: %s:%s/%s",
+        logger.debug("Database connection initialized: %s:%s/%s",
                     db.config.host, db.config.port, db.config.database)
     except Exception:
         logger.exception("Database connection initialization failed")
@@ -428,7 +428,7 @@ class NewService(BibService[NewServiceSettings]):
     @classmethod
     def initialize_service(cls, settings: dict | None = None) -> None:
         """サービスの初期化処理"""
-        logger.info("Initializing NewService with settings: %s", settings)
+        logger.debug("Initializing NewService with settings: %s", settings)
 
         # 設定クラスを登録
         cls.register_config_class(NewServiceConfig)
@@ -448,7 +448,7 @@ class NewService(BibService[NewServiceSettings]):
         logger.debug("Service config: %s", service_config)
 
         # データベース設定情報をログに出力
-        logger.info("Database config: %s:%s/%s",
+        logger.debug("Database config: %s:%s/%s",
                    service_config.database.host,
                    service_config.database.port,
                    service_config.database.database)
