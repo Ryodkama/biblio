@@ -54,7 +54,7 @@ class ServerBase:
 
     async def start(self) -> None:
         """サーバーを起動する"""
-        self.logger.info("Starting server with config: %s", self.config)
+        self.logger.debug("Starting server with config: %s", self.config)
 
         # ミドルウェアの初期化
         await self.initialize_middleware()

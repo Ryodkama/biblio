@@ -75,7 +75,7 @@ async def startup_db_client(settings: dict | None = None) -> None:
         # データベースインスタンスを取得 (設定を渡す)
         db = DatabaseFactory.get_database(settings)
 
-        logger.info("Database connection initialized: %s:%s/%s", db.config.host, db.config.port, db.config.database)
+        logger.debug("Database connection initialized: %s:%s/%s", db.config.host, db.config.port, db.config.database)
 
     except Exception :
         logger.exception("Database connection initialization failed")
@@ -85,7 +85,7 @@ async def startup_db_client(settings: dict | None = None) -> None:
 async def get_session(request: Request) -> AsyncGenerator[AsyncSession, None]:
     """FastAPI 用セッションプロバイダー"""
     # アプリケーションの状態から設定を取得
-    settings = request.app.state.config.settings.get("database", {})
+    settings = request.app.state.config["article_collector"].database
 
     db = DatabaseFactory.get_database(settings)
     async with db.session() as session:
