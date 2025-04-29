@@ -153,6 +153,17 @@ class Server(ServerBase):
         )
         public_app.state.config = service_class.get_config()
 
+        public_app.state.config = {}
+
+        # CORS設定
+        public_app.add_middleware(
+            CORSMiddleware,
+            allow_origins=["*"],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+
         # 依存関係順にサービスを初期化し、ルーターを収集
         startup_order = ServiceRegistry.get_service_startup_order()
 
@@ -164,6 +175,7 @@ class Server(ServerBase):
             if service_class.get_config().public_enabled:
                 # サービスの初期化
                 service_class.initialize()
+                public_app.state.config[service_name] = service_class.get_service_config()
 
                 # 公開ルーターを収集
                 for interface_name, interface in service_class.get_public_interfaces().items():
@@ -229,6 +241,9 @@ class Server(ServerBase):
             description="Internal API endpoints for all services",
             version="1.0.0",
         )
+
+        internal_app.state.config = {}
+
          # CORS設定
         internal_app.add_middleware(
             CORSMiddleware,
@@ -250,6 +265,7 @@ class Server(ServerBase):
             if service_class.get_config().internal_enabled:
                 # サービスの初期化
                 service_class.initialize()
+                internal_app.state.config[service_name] = service_class.get_service_config()
 
                 # 内部ルーターを収集
                 for interface_name, interface in service_class.get_internal_interfaces().items():

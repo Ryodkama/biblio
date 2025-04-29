@@ -88,7 +88,7 @@ class ConfigBase(Generic[T], ABC):
                 )
             # 環境変数から設定をロード
             instance = DynamicEnvSettings()
-            logger.info("Loaded environment values: %s", instance)
+            logger.debug("Loaded environment values: %s", instance)
         except Exception:
             logger.exception("Error parsing config from environment")
             return model_class()
@@ -359,6 +359,7 @@ class ConfigBase(Generic[T], ABC):
         # 優先順位に従ってマージ: YAML → 環境変数 → コマンドライン引数
         result = cls._merge_configs(config, yaml_config)
         result = cls._merge_configs(result, env_config)
+        logging.debug("merge env config: %s", result)
         result = cls._merge_configs(result, args_config)
 
         # 設定を検証
