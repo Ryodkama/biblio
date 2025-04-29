@@ -4,10 +4,9 @@ from pathlib import Path
 from typing import Any, Generic, TypeVar
 
 import yaml
-from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-T = TypeVar("T", bound=BaseModel)
+T = TypeVar("T", bound=BaseSettings)
 
 
 class ConfigBase(Generic[T], ABC):
@@ -49,8 +48,8 @@ class ConfigBase(Generic[T], ABC):
                 config_data = yaml.safe_load(f)
 
             # config_dataがNoneの場合(空のYAMLファイル)はデフォルト値を返す
-            # if config_data is None:
-            #     return cls.get_default()
+            if config_data is None:
+                return cls.get_default()
 
             # Pydanticモデルを使って型変換
             model_class = cls.get_model_class()
@@ -80,32 +79,21 @@ class ConfigBase(Generic[T], ABC):
         model_class = cls.get_model_class()
 
         try:
-            # BaseSettingsを継承した一時クラスを作成
-            class EnvSettings(BaseSettings):
+            # model_classを直接BaseSettingsとして使用
+            class DynamicEnvSettings(BaseSettings, model_class):
                 model_config = SettingsConfigDict(
                     env_prefix=prefix,
                     env_nested_delimiter="__",
                     extra="ignore",
                 )
-
             # 環境変数から設定をロード
-            env_settings = EnvSettings()
-            env_dict = env_settings.model_dump() if hasattr(env_settings, "model_dump") else env_settings.dict()
-
-            # 空ではない値のみを含む辞書を作成
-            non_empty_values = {}
-            for key, value in env_dict.items():
-                if value is not None and not (isinstance(value, str) and value == ""):
-                    non_empty_values[key] = value
-
-            logger.debug("Loaded environment values: %s", non_empty_values)
-
-            # 設定オブジェクトを生成 (有効な値のみ)
-            return model_class(**non_empty_values) if non_empty_values else model_class()
-
+            instance = DynamicEnvSettings()
+            logger.debug("Loaded environment values: %s", instance)
         except Exception:
             logger.exception("Error parsing config from environment")
             return model_class()
+        else:
+            return instance
 
     @classmethod
     def from_args(cls, args: dict[str, Any]) -> T:
@@ -371,6 +359,7 @@ class ConfigBase(Generic[T], ABC):
         # 優先順位に従ってマージ: YAML → 環境変数 → コマンドライン引数
         result = cls._merge_configs(config, yaml_config)
         result = cls._merge_configs(result, env_config)
+        logging.debug("merge env config: %s", result)
         result = cls._merge_configs(result, args_config)
 
         # 設定を検証

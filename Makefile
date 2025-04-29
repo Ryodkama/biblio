@@ -105,7 +105,7 @@ migration-create:
 # マイグレーションを適用
 .PHONY: migration-upgrade
 migration-upgrade:
-	PYTHONPATH=/Users/ryo/workspace/my-project/biblio alembic -c /Users/ryo/workspace/my-project/biblio/src/services/article_collector/infrastructure/migration/alembic.ini revision --autogenerate -m v0.01
+	alembic -c ./src/services/article_collector/infrastructure/migration/alembic.ini revision --autogenerate -m v0.01
 
 # マイグレーションをロールバック
 .PHONY: migration-downgrade
