@@ -6,7 +6,7 @@ from modules.framework.src.config.base import ConfigBase
 class NLPProcesserSettings(BaseModel):
     """記事収集サービスの設定"""
 
-    gemini_api_key: str
+    gemini_api_key: str = ""
 
 
 class NLPProcesserConfig(ConfigBase[NLPProcesserSettings]):
