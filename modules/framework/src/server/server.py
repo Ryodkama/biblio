@@ -155,6 +155,8 @@ class Server(ServerBase):
 
         public_app.state.config = {}
 
+        public_app.state.server_config = self.config
+
         # CORS設定
         public_app.add_middleware(
             CORSMiddleware,
@@ -243,6 +245,7 @@ class Server(ServerBase):
         )
 
         internal_app.state.config = {}
+        internal_app.state.server_config = self.config
 
          # CORS設定
         internal_app.add_middleware(
