@@ -35,6 +35,7 @@ class ArticleCollectorService(BibService[ArticleServiceConfig]):
         cls.register_internal_routers(
             [
                 "src.services.article_collector.interfaces.api.v1.internal.sync:router",
+                "src.services.article_collector.interfaces.api.v1.internal.article:router",
             ],
         )
 

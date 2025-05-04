@@ -150,7 +150,7 @@ class RSSFetcher:
                 title=entry["title"],
                 category=category,
                 pubtime=self.str2datetime(entry["published"]),
-                content=entry.get("summary_detail", {}).get("value"),
+                content=entry["summary"],
             )
         except Exception:
             logger.exception("Error processing entry")

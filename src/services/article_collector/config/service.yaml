@@ -10,25 +10,14 @@ settings:
   version: 1.0.0
 
   # 記事取得先URLリスト
-  sources:
-    - name: Tech News
-      url: https://api.example.com/tech-news
-      enabled: true
-      fetch_interval: 1800
-      timeout: 30
-      retry_count: 3
-    - name: Science Blog
-      url: https://api.example.com/science-blog
-      enabled: true
-      fetch_interval: 3600
-      timeout: 30
-      retry_count: 3
-    - name: Business Updates
-      url: https://api.example.com/business
-      enabled: false
-      fetch_interval: 7200
-      timeout: 30
-      retry_count: 3
+  rss_config:
+    name: "RSS Feeds"
+    days_threshold: 7
+    rss_urls:
+      - category: "AI"
+        url: "https://zenn.dev/topics/ai/feed"
+      - category: "AI"
+        url: "https://qiita.com/tags/ai/feed.atom"
 
   database:
     host: localhost

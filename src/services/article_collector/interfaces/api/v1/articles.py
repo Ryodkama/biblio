@@ -37,7 +37,7 @@ async def get_article(
     """特定の記事を取得する"""
     repository = ArticleRepository(session)
     article = await repository.find_by_id(article_id)
-    logger.info("記事取得リクエスト: %s", request.app.state.config)
+    logger.info("記事取得リクエスト: %s", request.app.state.config["article_collector"])
     return {"id": article_id, "title": request.app.state.config, "article": article}
 
 # 記事一覧を取得するエンドポイント
@@ -55,6 +55,7 @@ class FetchRSSRequest(BaseModel):
     """RSS取得リクエスト"""
 
     config: RSSConfig
+
 class FetchRSSResponse(BaseModel):
     """RSS取得レスポンス"""
 
