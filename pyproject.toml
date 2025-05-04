@@ -23,6 +23,10 @@ dependencies = [
     "cryptography",
     "typer",
     "alembic",
+    "feedparser",
+    "python-dateutil",
+    "apscheduler",
+    "pytest",
 ]
 
 [project.optional-dependencies]

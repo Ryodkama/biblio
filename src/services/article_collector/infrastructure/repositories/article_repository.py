@@ -25,6 +25,18 @@ class ArticleRepository(Repository[Article, ArticleModel]):
         models = result.scalars().all()
         return [self._to_entity(model) for model in models]
 
+    async def save_article(self, article: Article) -> None:
+        """記事を保存する"""
+        model = self._to_model(article)
+        self.session.add(model)
+        await self.session.commit()
+
+    async def find_all(self) -> list[Article]:
+        statement = select(self.model_class).options(selectinload(self.model_class.tags))
+        result = await self.session.execute(statement)
+        models = result.scalars().all()
+        return [self._to_entity(model) for model in models]
+
     def _to_model(self, entity: Article) -> ArticleModel:
         return ArticleModel(
             id=entity.id,

@@ -142,6 +142,15 @@ class Server(ServerBase):
             description="Public API endpoints for all services",
             version="1.0.0",
         )
+
+        # CORS設定
+        public_app.add_middleware(
+            CORSMiddleware,
+            allow_origins=["*"],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
         public_app.state.config = service_class.get_config()
 
         public_app.state.config = {}

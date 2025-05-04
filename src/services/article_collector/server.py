@@ -19,7 +19,7 @@ class ArticleCollectorService(BibService[ArticleServiceConfig]):
     @classmethod
     def initialize_service(cls, settings: dict | None = None) -> None:
         """サービスの初期化処理"""
-        logger.info("Initializing ArticleCollectorService with settings: %s", settings)
+        logger.debug("Initializing ArticleCollectorService with settings: %s", settings)
 
         # 設定クラスを登録
         cls.register_config_class(ArticleCollectorConfig)
@@ -35,6 +35,7 @@ class ArticleCollectorService(BibService[ArticleServiceConfig]):
         cls.register_internal_routers(
             [
                 "src.services.article_collector.interfaces.api.v1.internal.sync:router",
+                "src.services.article_collector.interfaces.api.v1.internal.article:router",
             ],
         )
 
@@ -43,7 +44,7 @@ class ArticleCollectorService(BibService[ArticleServiceConfig]):
         logger.debug("Service config: %s", service_config)
         if service_config:
             logger.info("Service config loaded with %d sources", len(service_config.sources))
-        logger.info("Database config: %s:%s/%s", service_config.database.host, service_config.database.port, service_config.database.database)
+        logger.debug("Database config: %s:%s/%s", service_config.database.host, service_config.database.port, service_config.database.database)
 
         # データベース初期化
         cls._db_init_task: Task =  asyncio.create_task(startup_db_client(service_config.database))

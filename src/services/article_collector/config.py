@@ -15,6 +15,15 @@ class ArticleSourceConfig(BaseModel):
     timeout: int = 30  # 秒
     retry_count: int = 3
 
+class RSSUrl(BaseModel):
+    category: str = ""
+    url: str = ""
+
+class RSSConfig(BaseModel):
+    name: str = ""
+    rss_urls: list[RSSUrl] = []
+    days_threshold: int = 7
+
 
 class ArticleServiceConfig(BaseModel):
     """記事収集サービスの設定"""
@@ -41,6 +50,8 @@ class ArticleServiceConfig(BaseModel):
 
     api_key: str | None = None
 
+    rss_config: RSSConfig = Field(default_factory=RSSConfig)
+
     # データベース設定を追加
     database: DatabaseConfig = Field(
         default_factory=lambda: DatabaseConfig(
@@ -62,26 +73,7 @@ class ArticleCollectorConfig(ConfigBase[ArticleServiceConfig]):
         """デフォルト設定を取得する"""
         # デフォルトの記事ソース
         # ここはデータベースに情報を保存するように変更する可能性があります
-        default_sources = [
-            ArticleSourceConfig(
-                name="Tech News",
-                url="https://example.com/tech-news",
-                enabled=True,
-                fetch_interval=1800,  # 30分ごと
-            ),
-            ArticleSourceConfig(
-                name="Science Blog",
-                url="https://example.com/science-blog",
-                enabled=True,
-                fetch_interval=3600,  # 1時間ごと
-            ),
-            ArticleSourceConfig(
-                name="Business Updates",
-                url="https://dexample.com/business",
-                enabled=False,  # デフォルトでは無効
-                fetch_interval=7200,  # 2時間ごと
-            ),
-        ]
+        default_sources = []
 
         # デフォルト設定を返す
         return ArticleServiceConfig(
