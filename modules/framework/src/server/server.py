@@ -1,3 +1,4 @@
+import asyncio  # asyncioをインポート
 import importlib
 import logging
 from pathlib import Path
@@ -6,11 +7,7 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from modules.framework.src.server.activator import (
-    InternalServerActivator,
-    PublicServerActivator,
-    ServerActivatorBase,
-)
+from modules.framework.src.server.activator import InternalServerActivator, PublicServerActivator, ServerActivatorBase
 from modules.framework.src.server.base import ServerBase
 from modules.framework.src.server.config import ServerConfig
 from modules.framework.src.server.params import ServerParams
@@ -21,6 +18,15 @@ logger = logging.getLogger(__name__)
 
 class Server(ServerBase):
     """サーバーの主要実装クラス"""
+
+    def __init__(self, config: ServerConfig) -> None:
+        """サーバーインスタンスを初期化する"""
+        self.config = config
+        self.logger = logging.getLogger(__name__)
+        self.running_services: set[str] = set()  # 実行中のサービスを追跡
+        self.shutdown_event = asyncio.Event()  # シャットダウンイベント
+        self.metrics_registry = None  # メトリクスレジストリ (オプション)
+        self._options: dict[str, Any] = {}  # コマンドラインオプションを保持
 
     @classmethod
     async def create(cls, config_path: str | Path | None = None) -> "Server":
@@ -53,7 +59,8 @@ class Server(ServerBase):
             return ServerConfig.from_yaml(config_path)
         # 設定ファイルが存在しない場合は環境変数から読み込む
         logger.warning(
-            "Config file not found: %s. Using environment variables.", config_path,
+            "Config file not found: %s. Using environment variables.",
+            config_path,
         )
         return ServerConfig.from_env()
 
@@ -88,10 +95,13 @@ class Server(ServerBase):
                 self.logger.warning("No configuration found for service %s", service_name)
                 continue
 
+            # コマンドラインオプションで特定のサービスが指定されている場合、そのサービスのみを初期化
+            if "services" in self._options and service_name not in self._options["services"]:
+                self.logger.debug("Service %s not in specified services, skipping initialization", service_name)
+                continue
+
             # 有効なサービスのみを初期化
-            if (self.config.enable_public_services and service_config.public_enabled) or (
-                self.config.enable_internal_services and service_config.internal_enabled
-            ):
+            if (self.config.enable_public_services and service_config.public_enabled) or (self.config.enable_internal_services and service_config.internal_enabled):
                 # 既に初期化済みかチェック
                 if service_name in initialized_services:
                     self.logger.debug("Service %s already initialized", service_name)
@@ -174,20 +184,25 @@ class Server(ServerBase):
             if not service_class or not service_class.get_config():
                 continue
 
-            if service_class.get_config().public_enabled:
-                # サービスの初期化
-                service_class.initialize()
-                public_app.state.config[service_name] = service_class.get_service_config()
+            service_config = service_class.get_config()
 
-                # 公開ルーターを収集
-                for interface_name, interface in service_class.get_public_interfaces().items():
-                    if interface.enabled:
-                        public_app.include_router(
-                            interface.router,
-                            prefix=interface.prefix,
-                            tags=interface.tags,
-                        )
-                        self.logger.info("Mounted public router %s at %s", interface_name, interface.prefix)
+            # サービスが公開用に有効化されているかチェック
+            if not service_config.public_enabled:
+                self.logger.debug("Service %s is not public enabled, skipping public router mounting", service_name)
+                continue  # 有効化されていなければスキップ
+
+            # サービスの初期化 (これは_initialize_servicesで既に実行済み)
+            public_app.state.config[service_name] = service_class.get_service_config()  # _initialize_servicesで設定済み
+
+            # 公開ルーターを収集
+            for interface_name, interface in service_class.get_public_interfaces().items():
+                if interface.enabled:
+                    public_app.include_router(
+                        interface.router,
+                        prefix=interface.prefix,
+                        tags=interface.tags,
+                    )
+                    self.logger.info("Mounted public router %s at %s", interface_name, interface.prefix)
 
         # 公開サーバー用のActivatorを作成
         host = self.config.public_host
@@ -247,7 +262,7 @@ class Server(ServerBase):
         internal_app.state.config = {}
         internal_app.state.server_config = self.config
 
-         # CORS設定
+        # CORS設定
         internal_app.add_middleware(
             CORSMiddleware,
             allow_origins=["*"],
@@ -264,20 +279,25 @@ class Server(ServerBase):
             if not service_class or not service_class.get_config():
                 continue
 
-            if service_class.get_config().internal_enabled:
-                # サービスの初期化
-                service_class.initialize()
-                internal_app.state.config[service_name] = service_class.get_service_config()
+            service_config = service_class.get_config()
 
-                # 内部ルーターを収集
-                for interface_name, interface in service_class.get_internal_interfaces().items():
-                    if interface.enabled:
-                        internal_app.include_router(
-                            interface.router,
-                            prefix=interface.prefix,
-                            tags=interface.tags,
-                        )
-                        self.logger.info("Mounted internal router %s at %s", interface_name, interface.prefix)
+            # サービスが内部用に有効化されているかチェック
+            if not service_config.internal_enabled:
+                self.logger.debug("Service %s is not internal enabled, skipping internal router mounting", service_name)
+                continue  # 有効化されていなければスキップ
+
+            # サービスの初期化 (これは_initialize_servicesで既に実行済み)
+            internal_app.state.config[service_name] = service_class.get_service_config()  # _initialize_servicesで設定済み
+
+            # 内部ルーターを収集
+            for interface_name, interface in service_class.get_internal_interfaces().items():
+                if interface.enabled:
+                    internal_app.include_router(
+                        interface.router,
+                        prefix=interface.prefix,
+                        tags=interface.tags,
+                    )
+                    self.logger.debug("Mounted internal router %s at %s", interface_name, interface.prefix)
 
         # 内部サーバー用のActivatorを作成
         host = self.config.internal_host
@@ -343,6 +363,8 @@ class Server(ServerBase):
     async def start_with_options(self, options: dict[str, Any] | None = None) -> None:
         """オプションを指定してサーバーを起動する"""
         if options:
+            # オプションをインスタンス変数に保持
+            self._options = options
             # オプションに基づいて設定を上書き
             self._apply_options(options)
 

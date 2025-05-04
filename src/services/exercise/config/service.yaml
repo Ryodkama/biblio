@@ -1,0 +1,24 @@
+name: exercise
+public_enabled: true
+internal_enabled: true
+timeout: 60
+log_level: info
+dependencies: [] # 依存するサービスがあればここに記述
+
+settings:
+  description: "デモ用のサンプルエクササイズサービス"
+  version: "1.0.0"
+
+  database:
+    host: localhost
+    port: 3306
+    user: root
+    password: rootpassword
+    database: exercise_db
+    pool_size: 5
+    max_overflow: 10
+    pool_timeout: 30
+    pool_recycle: 1800
+
+  # サービス固有の設定
+  default_duration: 30 # 分
