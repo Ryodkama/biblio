@@ -27,6 +27,7 @@ dependencies = [
     "python-dateutil",
     "apscheduler",
     "pytest",
+    "redis",
 ]
 
 [project.optional-dependencies]

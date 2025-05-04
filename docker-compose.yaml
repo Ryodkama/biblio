@@ -38,8 +38,19 @@ services:
     networks:
       - backend
 
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+    command: redis-server --appendonly yes
+
 volumes:
   mysql_data:
+  redis_data:
 
 networks:
   default:
