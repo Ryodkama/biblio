@@ -44,6 +44,12 @@ class RSSFetcher:
                     return []
             articles = []
             for entry in rss_result.entries:
+                # 公開日が最近でない場合はスキップ
+                if not self.is_recently_published(entry.published):
+                    logger.info("Skip RSS %s - No update recently", rss_url)
+                    continue
+
+                # 記事情報を処理
                 article = self.process_entry(entry, category)
                 if article:
                     articles.append(article)
@@ -150,7 +156,7 @@ class RSSFetcher:
                 title=entry["title"],
                 category=category,
                 pubtime=self.str2datetime(entry["published"]),
-                content=entry["summary"],
+                content = entry.get("summary") or entry.get("description") or "",
             )
         except Exception:
             logger.exception("Error processing entry")
