@@ -3,7 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from src.services.exercise.infrastructure.models.models import Base
+from src.services.exercise.infrastructure.models import Base
 
 # this is the Alembic Config object
 print("Tables in metadata:", Base.metadata.tables.keys())
@@ -21,9 +21,6 @@ from pathlib import Path
 # Add project root to Python path
 project_root = str(Path(__file__).parent.parent.parent.parent.parent)
 sys.path.insert(0, project_root)
-
-# Import the service models
-from src.services.article_collector.infrastructure.models.models import Base
 
 target_metadata = Base.metadata
 

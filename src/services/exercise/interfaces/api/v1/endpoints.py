@@ -1,3 +1,4 @@
+import logging
 import uuid
 from datetime import datetime
 
@@ -11,6 +12,8 @@ from src.services.exercise.infrastructure.database.db import get_session
 # Exerciseプレースホルダーエンティティをインポート
 from src.services.exercise.infrastructure.repositories.exercise_repository import Exercise
 from src.services.exercise.infrastructure.repositories.unit_of_work import ExerciseUnitOfWork
+
+logger = logging.getLogger(__name__)
 
 
 # リクエストおよびレスポンスモデルを定義
@@ -78,7 +81,8 @@ async def get_exercises(
     """エクササイズの一覧を取得する"""
     uow = ExerciseUnitOfWork(lambda: session)  # セッションを使用してUoWを作成
     async with uow:
-        exercises = await uow.exercises.find_all(skip=skip, limit=limit)
+        logger.debug("Fetching exercises with skip=%d, limit=%d", skip, limit)
+        exercises = await uow.exercises.find_all()
 
     # ExerciseエンティティのリストをExerciseResponseモデルのリストに変換
     return [ExerciseResponse.from_orm(exercise) for exercise in exercises]

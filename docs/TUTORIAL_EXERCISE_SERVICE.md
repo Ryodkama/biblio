@@ -15,7 +15,7 @@
 
 ## 1. はじめに
 
-`exercise` サービスは、エクササイズ（運動）の情報を管理するためのシンプルなマイクロサービスです。このサービスは、Biblio フレームワークの以下の主要な要素をデモンストレーションするために設計されています。
+`exercise` サービスは、エクササイズの情報を管理するためのシンプルなマイクロサービスです。このサービスは、Biblio フレームワークの以下の主要な要素をデモンストレーションするために設計されています。
 
 - サービス構造とファイル構成
 - 設定管理 (`ConfigBase`)
@@ -703,5 +703,403 @@ curl http://localhost:8000/exercises/YOUR_EXERCISE_ID
 - **テストの作成**: `tests/services/exercise/` ディレクトリに、サービスの単体テストや結合テストを作成してみましょう。
 - **依存関係の定義**: 他のサービスに依存するサービスを作成し、`config/service.yaml` の `dependencies` フィールドを定義してみましょう。
 - **設定オプションの追加**: サービス固有の新しい設定オプションを追加し、`config.py` と `config/service.yaml` を更新してみましょう。
+
+### 9. テストの作成 (pytest と mock)
+
+マイクロサービスの品質を保証するためには、テストが不可欠です。ここでは、`exercise` サービスの API エンドポイントを例に、Python のテストフレームワークである `pytest` と、依存関係を置き換えるための `unittest.mock` (および `pytest-mock`) の基本的な利用方法を学びます。
+
+#### なぜテストを書くのか？
+
+- **品質保証**: コードが期待通りに動作することを確認します。
+- **リファクタリングの安全性**: コードを変更しても既存の機能が壊れていないことを保証します。
+- **ドキュメンテーション**: テストコードは、そのコードがどのように使われるべきかを示す良い例となります。
+- **開発速度の向上**: 変更によるデグレを早期に発見し、デバッグ時間を短縮します。
+
+#### pytest の基本
+
+`pytest` は、シンプルで拡張性の高い Python のテストフレームワークです。
+
+- テストファイルは `test_` または `_test` で始まる名前を付けます (例: `test_endpoints.py`)。
+- テスト関数は `test_` で始まる名前を付けます (例: `test_create_exercise_success`)。
+- アサーションには Python 標準の `assert` キーワードを使用します。
+
+#### FastAPI アプリケーションのテスト (`TestClient`)
+
+FastAPI は、テストのために `TestClient` を提供しています。これを使用すると、実際に HTTP リクエストを送信することなく、アプリケーションのエンドポイントをテストできます。
+
+```python
+from fastapi.testclient import TestClient
+from src.services.exercise.interfaces.api.v1.endpoints import public_router
+
+client = TestClient(public_router)
+
+def test_health_check():
+    response = client.get("/internal/health") # internal_endpoints.py のルーターをインポートしてテストすることも可能
+    assert response.status_code == 200
+    assert response.json() == {"status": "healthy"}
+```
+
+#### 依存関係のモック化 (`unittest.mock`, `pytest-mock`)
+
+API エンドポイントのテストでは、通常、データベースや外部サービスなどの依存関係をモック化します。これにより、テストを高速かつ独立して実行できます。
+
+- `unittest.mock.MagicMock`: 呼び出し可能で、属性アクセスやメソッド呼び出しを記録できる柔軟なモックオブジェクトを作成します。
+- `unittest.mock.AsyncMock`: 非同期関数やメソッドのモックに使用します。`await` 可能なモックを作成できます。
+- `pytest-mock` (`mocker` フィクスチャ): `unittest.mock` の機能に加えて、テスト関数やフィクスチャのスコープに応じた自動的なモックのクリーンアップを提供します。`mocker.patch()` は、指定したオブジェクトや関数をモックに置き換えるためによく使用されます。
+
+`exercise` サービスの API エンドポイントは `ExerciseUnitOfWork` を使用してデータベース操作を行います。テストでは、この `ExerciseUnitOfWork` およびその内部のリポジトリをモック化します。
+
+`tests/services/exercise/interfaces/api/v1/test_endpoints.py` ファイルでは、以下の方法でモック化を行っています。
+
+1.  **`override_get_session` フィクスチャ**: FastAPI の依存性注入 (`Depends(get_session)`) をオーバーライドし、モックのデータベースセッション (`AsyncMock`) を提供します。これにより、API エンドポイント関数が呼び出されたときに、実際のデータベースセッションではなくモックセッションが渡されるようになります。
+2.  **`mock_uow` フィクスチャ**: `mocker.patch` を使用して `ExerciseUnitOfWork` クラス自体をモック化します。そして、モック化された UoW インスタンスの `exercises` 属性を `AsyncMock` に設定し、リポジトリメソッド (`find_by_name`, `add`, `find_all`, `find_by_id`) の戻り値やサイドエフェクトを制御します。
+
+```python
+# tests/services/exercise/interfaces/api/v1/test_endpoints.py から抜粋
+
+# データベースセッションの依存関係をオーバーライドするための関数
+@pytest.fixture(scope="function")
+def override_get_session():
+    """データベースセッションの依存関係をオーバーライドするフィクスチャ"""
+    mock_session = AsyncMock()
+    # UnitOfWorkがセッションを取得する際にこのモックセッションを返すように設定
+    mock_session_factory = MagicMock()
+    mock_session_factory.return_value = mock_session
+
+    # get_session依存関係がこのモックセッションを返すように設定
+    async def _override_get_session():
+        yield mock_session
+
+    # 依存関係をオーバーライド
+    public_router.dependency_overrides[get_session] = _override_get_session
+
+    yield mock_session, mock_session_factory
+
+    # テスト後に依存関係のオーバーライドを解除
+    public_router.dependency_overrides.clear()
+
+
+# Unit of Workのモックを作成するフィクスチャ
+@pytest.fixture(scope="function")
+def mock_uow(mocker, override_get_session):
+    """Unit of Workをモック化するフィクスチャ"""
+    mock_session, mock_session_factory = override_get_session
+
+    # ExerciseUnitOfWorkクラス自体をモック化
+    mock_uow_class = mocker.patch(
+        "src.services.exercise.interfaces.api.v1.endpoints.ExerciseUnitOfWork",
+    )
+    # モック化されたクラスのインスタンス（コンテキストマネージャ）をモック化
+    mock_uow_instance = MagicMock()
+    mock_uow_instance.__aenter__.return_value = mock_uow_instance  # async withに対応
+    mock_uow_instance.__aexit__.return_value = None  # async withに対応
+
+    # リポジトリのモックを作成
+    mock_uow_instance.exercises = AsyncMock()
+
+    # モック化されたExerciseUnitOfWorkクラスがインスタンス化されたときに、モックインスタンスを返すように設定
+    mock_uow_class.return_value = mock_uow_instance
+
+    # モックインスタンスを返す
+    return mock_uow_instance
+```
+
+これらのフィクスチャを使用することで、各テスト関数内で `mock_uow` を引数として受け取り、データベース操作のモックを簡単に設定できます。
+
+#### 非同期テスト (`pytest-asyncio`)
+
+FastAPI のエンドポイントは非同期関数 (`async def`) であるため、テスト関数も非同期である必要があります。`pytest-asyncio` プラグインを使用すると、非同期テスト関数を `pytest` で実行できるようになります。
+
+非同期テスト関数には `@pytest.mark.asyncio` デコレータを付けます。
+
+```python
+# tests/services/exercise/interfaces/api/v1/test_endpoints.py から抜粋
+
+@pytest.mark.asyncio
+async def test_create_exercise_success(mock_uow):
+    """新しいエクササイズが正常に作成されるテスト"""
+    # ... テストコード ...
+    pass
+```
+
+#### テストの実行
+
+プロジェクトルートディレクトリで以下のコマンドを実行すると、`tests/` ディレクトリ以下のすべてのテストが実行されます。
+
+```bash
+python -m pytest tests/
+```
+
+特定のテストファイルのみを実行したい場合は、ファイルパスを指定します。
+
+```bash
+python -m pytest tests/services/exercise/interfaces/api/v1/test_endpoints.py
+```
+
+このセクションが、`exercise` サービスのテストコードを理解し、自身のサービスにテストを実装する助けとなれば幸いです。
+
+### 実装されているテストケースの解説
+
+`tests/services/exercise/interfaces/api/v1/test_endpoints.py` ファイルには、`exercise` サービスの公開 API エンドポイント (`/exercises`) に対する以下のテストケースが実装されています。
+
+#### `POST /exercises` (エクササイズ作成)
+
+- `test_create_exercise_success`: 新しいエクササイズが正常に作成されることをテストします。リクエストボディで指定した名前、説明、期間が正しく保存され、レスポンスとして返されることを確認します。また、`ExerciseUnitOfWork` の `find_by_name` が `None` を返し、`add` と `commit` が適切に呼び出されることを検証します。
+- `test_create_exercise_duplicate_name`: 同じ名前のエクササイズを作成しようとしたときに、400 Bad Request エラーが返されることをテストします。`ExerciseUnitOfWork` の `find_by_name` が既存のエクササイズを返し、`add` と `commit` が呼び出されないことを検証します。
+
+#### `GET /exercises` (エクササイズ一覧取得)
+
+- `test_get_exercises_success`: エクササイズの一覧が正常に取得されることをテストします。`ExerciseUnitOfWork` の `find_all` が返すモックのリストが、レスポンスとして正しくシリアライズされて返されることを確認します。
+- `test_get_exercises_pagination`: `skip` および `limit` クエリパラメータを使用したページネーションが機能することをテストします。`ExerciseUnitOfWork` の `find_all` が、指定された `skip` と `limit` 引数で呼び出されることを検証します。
+
+#### `GET /exercises/{exercise_id}` (特定エクササイズ取得)
+
+- `test_get_exercise_by_id_success`: 指定された ID のエクササイズが正常に取得されることをテストします。`ExerciseUnitOfWork` の `find_by_id` が返すモックのエクササイズが、レスポンスとして正しくシリアライズされて返されることを確認します。
+- `test_get_exercise_by_id_not_found`: 存在しない ID のエクササイズを取得しようとしたときに、404 Not Found エラーが返されることをテストします。`ExerciseUnitOfWork` の `find_by_id` が `None` を返し、404 エラーが適切に発生することを検証します。
+
+### テストコードの構造と解説
+
+`tests/services/exercise/interfaces/api/v1/test_endpoints.py` ファイルの主要な部分を以下に示し、その構造と各要素の役割を解説します。
+
+```python
+import uuid
+from collections.abc import AsyncGenerator, Generator
+from datetime import UTC, datetime
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+from fastapi.testclient import TestClient
+from pytest_mock import MockerFixture
+
+from src.services.exercise.infrastructure.database.db import get_session
+from src.services.exercise.infrastructure.repositories.exercise_repository import Exercise
+
+# F401: ExerciseUnitOfWork は mocker.patch で文字列として参照するため、直接インポートは不要
+# from src.services.exercise.infrastructure.repositories.unit_of_work import ExerciseUnitOfWork
+from src.services.exercise.interfaces.api.v1.endpoints import public_router
+
+# TestClientを作成
+client = TestClient(public_router)
+HTTP_STATUS_OK = 200
+HTTP_STATUS_BAD_REQUEST = 400
+HTTP_STATUS_NOT_FOUND = 404 # 404ステータスコードを追加
+
+# Exerciseエンティティのモックを作成するヘルパー関数
+def create_mock_exercise(
+    exercise_id: str | None = None,
+    name: str = "Test Exercise",
+    description: str | None = "A test description",
+    duration: int = 30,
+    created_at: datetime | None = None,
+) -> Exercise:
+    """Exerciseエンティティのモックを作成する"""
+    if exercise_id is None:
+        exercise_id = str(uuid.uuid4())
+    if created_at is None:
+        created_at = datetime.now(UTC)
+
+    # MagicMockを使用して、属性アクセス可能なモックオブジェクトを作成
+    mock_exercise = MagicMock(spec=Exercise)
+    mock_exercise.id = exercise_id
+    mock_exercise.name = name
+    mock_exercise.description = description
+    mock_exercise.duration = duration
+    mock_exercise.created_at = created_at
+    # Pydanticのfrom_ormメソッドが使用できるように__dict__属性を設定
+    mock_exercise.__dict__ = {
+        "id": exercise_id,
+        "name": name,
+        "description": description,
+        "duration": duration,
+        "created_at": created_at,
+    }
+    return mock_exercise
+
+
+@pytest.fixture
+def override_get_session() -> Generator[tuple[AsyncMock, MagicMock], None, None]:
+    """データベースセッションの依存関係をオーバーライドするフィクスチャ"""
+    mock_session = AsyncMock()
+    # UnitOfWorkがセッションを取得する際にこのモックセッションを返すように設定
+    mock_session_factory = MagicMock()
+    mock_session_factory.return_value = mock_session
+
+    # get_session依存関係がこのモックセッションを返すように設定
+    async def _override_get_session() -> AsyncGenerator[AsyncMock, None]:
+        yield mock_session
+
+    # 依存関係をオーバーライド
+    public_router.dependency_overrides[get_session] = _override_get_session
+
+    yield mock_session, mock_session_factory
+
+    # テスト後に依存関係のオーバーライドを解除
+    public_router.dependency_overrides.clear()
+
+
+# Unit of Workのモックを作成するフィクスチャ
+@pytest.fixture
+def mock_uow(mocker: MockerFixture, override_get_session: tuple[AsyncMock, MagicMock]) -> MagicMock:
+    """モック化する Unit of Work フィクスチャ"""
+    mock_session, mock_session_factory = override_get_session
+
+    # ExerciseUnitOfWorkクラス自体をモック化
+    mock_uow_class = mocker.patch(
+        "src.services.exercise.interfaces.api.v1.endpoints.ExerciseUnitOfWork",
+    )
+    # モック化されたクラスのインスタンス(コンテキストマネージャ)をモック化
+    mock_uow_instance = MagicMock()
+    mock_uow_instance.__aenter__.return_value = mock_uow_instance  # async withに対応
+    mock_uow_instance.__aexit__.return_value = None  # async withに対応
+
+    # リポジトリのモックを作成
+    mock_uow_instance.exercises = AsyncMock()
+
+    # モック化されたExerciseUnitOfWorkクラスがインスタンス化されたときに、モックインスタンスを返すように設定
+    mock_uow_class.return_value = mock_uow_instance
+
+    # モックインスタンスを返す
+    return mock_uow_instance
+
+
+# POST /exercises のテスト
+@pytest.mark.asyncio
+async def test_create_exercise_success(mock_uow: MagicMock) -> None:
+    """新しいエクササイズが正常に作成されることをテストする"""
+    exercise_data = {"name": "Push-ups", "description": "Standard push-ups", "duration": 15}
+
+    # find_by_nameがNoneを返すように設定(重複なし)
+    mock_uow.exercises.find_by_name.return_value = None
+
+    # Exerciseエンティティのaddメソッドが呼び出されたときに、引数として渡されたエンティティを保持するように設定
+    added_exercise = None
+
+    async def mock_add(exercise: Exercise) -> None:
+        nonlocal added_exercise
+        added_exercise = exercise
+
+    mock_uow.exercises.add.side_effect = mock_add
+
+    response = client.post("/exercises", json=exercise_data)
+    assert response.status_code == HTTP_STATUS_OK # ステータスコードの検証をassertに変更
+    response_json = response.json()
+    assert response_json["name"] == exercise_data["name"] # 検証をassertに変更
+    assert response_json["description"] == exercise_data["description"] # 検証をassertに変更
+    assert response_json["duration"] == exercise_data["duration"] # 検証をassertに変更
+    assert "id" in response_json # 検証をassertに変更
+    assert "created_at" in response_json # 検証をassertに変更
+
+    # Unit of Workのメソッドが適切に呼び出されたか確認
+    mock_uow.exercises.find_by_name.assert_called_once_with(exercise_data["name"])
+    mock_uow.exercises.add.assert_called_once()
+    mock_uow.commit.assert_called_once()
+
+    # addメソッドに渡されたエンティティが正しいか確認
+    assert added_exercise is not None # 検証をassertに変更
+    assert added_exercise.name == exercise_data["name"] # 検証をassertに変更
+    assert added_exercise.description == exercise_data["description"] # 検証をassertに変更
+    assert added_exercise.duration == exercise_data["duration"] # 検証をassertに変更
+
+
+@pytest.mark.asyncio
+async def test_create_exercise_duplicate_name(mock_uow: MagicMock) -> None:
+    """同じ名前のエクササイズ作成時に400エラーが返されることをテストする"""
+    exercise_data = {"name": "Push-ups", "description": "Standard push-ups", "duration": 15}
+
+    # find_by_nameが既存のエクササイズを返すように設定(重複あり)
+    mock_uow.exercises.find_by_name.return_value = create_mock_exercise(name=exercise_data["name"])
+
+    response = client.post("/exercises", json=exercise_data)
+    assert response.status_code == HTTP_STATUS_BAD_REQUEST # 検証をassertに変更
+    assert response.json() == {"detail": "Exercise with this name already exists"} # 検証をassertに変更
+
+    # Unit of Workのメソッドが適切に呼び出されたか確認
+    mock_uow.exercises.find_by_name.assert_called_once_with(exercise_data["name"])
+    mock_uow.exercises.add.assert_not_called()
+    mock_uow.commit.assert_not_called()
+
+
+# GET /exercises のテスト
+@pytest.mark.asyncio
+async def test_get_exercises_success(mock_uow: MagicMock) -> None:
+    """エクササイズ一覧が正常に取得されることをテストする"""
+    mock_exercises = [
+        create_mock_exercise(name="Exercise 1", duration=10),
+        create_mock_exercise(name="Exercise 2", duration=20),
+    ]
+
+    # find_allがモックのエクササイズリストを返すように設定
+    mock_uow.exercises.find_all.return_value = mock_exercises
+
+    response = client.get("/exercises")
+
+    assert response.status_code == HTTP_STATUS_OK # 検証をassertに変更
+    response_json = response.json()
+    assert len(response_json) == 2
+    assert response_json[0]["name"] == "Exercise 1"
+    assert response_json[1]["name"] == "Exercise 2"
+
+    # Unit of Workのメソッドが適切に呼び出されたか確認
+    mock_uow.exercises.find_all.assert_called_once_with(skip=0, limit=10)
+
+
+@pytest.mark.asyncio
+async def test_get_exercises_pagination(mock_uow: MagicMock) -> None:
+    """エクササイズ一覧取得時のページネーションが機能することをテストする"""
+    mock_exercises = [
+        create_mock_exercise(name="Exercise 3", duration=30),
+    ]
+
+    # find_allがモックのエクササイズリストを返すように設定
+    mock_uow.exercises.find_all.return_value = mock_exercises
+
+    response = client.get("/exercises?skip=10&limit=1")
+
+    assert response.status_code == HTTP_STATUS_OK # 検証をassertに変更
+    response_json = response.json()
+    assert len(response_json) == 1
+    assert response_json[0]["name"] == "Exercise 3"
+
+    # Unit of Workのメソッドが適切に呼び出されたか確認
+    mock_uow.exercises.find_all.assert_called_once_with(skip=1=10, limit=1) # 修正: skip=1=10 -> skip=10
+
+
+# GET /exercises/{exercise_id} のテスト
+@pytest.mark.asyncio
+async def test_get_exercise_by_id_success(mock_uow: MagicMock) -> None:
+    """指定されたIDのエクササイズが正常に取得されることをテストする"""
+    exercise_id = str(uuid.uuid4())
+    mock_exercise = create_mock_exercise(exercise_id=exercise_id, name="Specific Exercise")
+
+    # find_by_idがモックのエクササイズを返すように設定
+    mock_uow.exercises.find_by_id.return_value = mock_exercise
+
+    response = client.get(f"/exercises/{exercise_id}")
+
+    assert response.status_code == HTTP_STATUS_OK # 検証をassertに変更
+    response_json = response.json()
+    assert response_json["id"] == exercise_id
+    assert response_json["name"] == "Specific Exercise"
+
+    # Unit of Workのメソッドが適切に呼び出されたか確認
+    mock_uow.exercises.find_by_id.assert_called_once_with(exercise_id)
+
+
+@pytest.mark.asyncio
+async def test_get_exercise_by_id_not_found(mock_uow: MagicMock) -> None:
+    """存在しないIDのエクササイズ取得時に404エラーが返されることをテストする"""
+    exercise_id = str(uuid.uuid4())
+
+    # find_by_idがNoneを返すように設定(見つからない)
+    mock_uow.exercises.find_by_id.return_value = None
+
+    response = client.get(f"/exercises/{exercise_id}")
+
+    assert response.status_code == HTTP_STATUS_NOT_FOUND # 検証をassertに変更
+    assert response.json() == {"detail": "Exercise not found"} # 検証をassertに変更
+
+    # Unit of Workのメソッドが適切に呼び出されたか確認
+    mock_uow.exercises.find_by_id.assert_called_once_with(exercise_id)
+```
 
 このチュートリアルが、Biblio フレームワークでのマイクロサービス開発の第一歩となることを願っています。

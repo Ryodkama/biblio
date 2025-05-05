@@ -65,7 +65,7 @@ async def startup_db_client(settings: DatabaseConfig | None = None) -> None:
 async def get_session(request: Request) -> AsyncGenerator[AsyncSession, None]:
     """FastAPI用セッションプロバイダー"""
     # アプリケーションの状態からサービスconfigを取得
-    service_config: ExerciseServiceSettings = request.app.state.config.settings
+    service_config: ExerciseServiceSettings = request.app.state.config["exercise"].database
     db_settings = service_config.database  # サービスconfigからデータベース設定を取得
     db = DatabaseFactory.get_database(db_settings)
     async with db.session() as session:

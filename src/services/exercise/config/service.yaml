@@ -14,7 +14,7 @@ settings:
     port: 3306
     user: root
     password: rootpassword
-    database: exercise_db
+    database: exercise
     pool_size: 5
     max_overflow: 10
     pool_timeout: 30
