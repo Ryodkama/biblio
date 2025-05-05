@@ -28,6 +28,7 @@ dependencies = [
     "apscheduler",
     "pytest",
     "pytest-mock",
+    "pytest-timeout",
     "redis",
 ]
 
@@ -37,6 +38,7 @@ dev = [
     "ruff",  # Linter & formatter
     "pytest-asyncio",
     "pytest-mock",
+    "pytest-timeout",
 ]
 
 [tool.setuptools]
