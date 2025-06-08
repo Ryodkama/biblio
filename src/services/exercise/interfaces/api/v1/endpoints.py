@@ -1,6 +1,7 @@
 import logging
 import uuid
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -42,10 +43,10 @@ class ExerciseResponse(BaseModel):
 public_router = APIRouter(tags=["exercise"])
 
 
-@public_router.post("/exercises", response_model=ExerciseResponse)
+@public_router.post("/exercises")
 async def create_exercise(
     exercise: ExerciseCreate,
-    session: AsyncSession = Depends(get_session),
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> ExerciseResponse:
     """新しいエクササイズを作成する"""
     uow = ExerciseUnitOfWork(lambda: session)  # セッションを使用してUoWを作成
@@ -72,11 +73,11 @@ async def create_exercise(
     return new_exercise
 
 
-@public_router.get("/exercises", response_model=list[ExerciseResponse])
+@public_router.get("/exercises")
 async def get_exercises(
-    session: AsyncSession = Depends(get_session),
-    skip: int = Query(0, ge=0),
-    limit: int = Query(10, ge=1, le=100),
+    session: Annotated[AsyncSession, Depends(get_session)],
+    skip: Annotated[int, Query(0, ge=0)],
+    limit: Annotated[int, Query(10, ge=1, le=100)],
 ) -> list[ExerciseResponse]:
     """エクササイズの一覧を取得する"""
     uow = ExerciseUnitOfWork(lambda: session)  # セッションを使用してUoWを作成
@@ -88,10 +89,10 @@ async def get_exercises(
     return [ExerciseResponse.from_orm(exercise) for exercise in exercises]
 
 
-@public_router.get("/exercises/{exercise_id}", response_model=ExerciseResponse)
+@public_router.get("/exercises/{exercise_id}")
 async def get_exercise(
     exercise_id: str,
-    session: AsyncSession = Depends(get_session),
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> ExerciseResponse:
     """指定されたIDのエクササイズを取得する"""
     uow = ExerciseUnitOfWork(lambda: session)  # セッションを使用してUoWを作成

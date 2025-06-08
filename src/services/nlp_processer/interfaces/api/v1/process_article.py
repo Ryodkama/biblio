@@ -24,7 +24,7 @@ class ProcesserArticleResponse(BaseModel):
     content: Article
 
 
-# 各エンドポイントでセッションを使用する例
+@public_router.post("/process_article")
 async def process_article(
     request: Request,
     article_url: Annotated[ProcesserArticleRequest, Body(...)],
