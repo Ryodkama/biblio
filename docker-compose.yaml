@@ -30,11 +30,12 @@ services:
     platform: linux/amd64
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: article_collector
+      # MYSQL_DATABASE: article_collectorz
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./src/common/init-db:/docker-entrypoint-initdb.d
     networks:
       - backend
 
@@ -54,8 +55,8 @@ volumes:
 
 networks:
   default:
-    external:
-      name: bridge
+    name: bridge
+    external: true
   backend:
     name: backend
     driver: bridge

@@ -27,6 +27,8 @@ dependencies = [
     "python-dateutil",
     "apscheduler",
     "pytest",
+    "pytest-mock",
+    "pytest-timeout",
     "redis",
 ]
 
@@ -34,6 +36,9 @@ dependencies = [
 dev = [
     "pytest",
     "ruff",  # Linter & formatter
+    "pytest-asyncio",
+    "pytest-mock",
+    "pytest-timeout",
 ]
 
 [tool.setuptools]
@@ -105,7 +110,11 @@ ignore = [
     "PLR0913",
     "SLF001",
     "PERF403",
+    "INP001",
 ]
+# テストファイルではassertとマジックナンバーを許可
+per-file-ignores = { "tests/*" = ["S101", "PLR2004"] }
+
 # 自動修正ができないルールは設定しない
 unfixable = [
     "F401", # unused import
@@ -152,6 +161,8 @@ max-complexity = 20
 minversion = "7.0"
 addopts = "--strict-markers"
 testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["asyncio: marks tests as asyncio, allowing them to be run with pytest-asyncio"]
 
 [tool.uv.workspace]
 members = ["biblio"]
