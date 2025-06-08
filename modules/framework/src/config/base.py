@@ -6,6 +6,8 @@ from typing import Any, Generic, TypeVar
 import yaml
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+logger = logging.getLogger(__name__)
+
 T = TypeVar("T", bound=BaseSettings)
 
 
@@ -56,7 +58,7 @@ class ConfigBase(Generic[T], ABC):
             return model_class(**config_data)
         except Exception:
 
-            logging.exception("Error loading config from YAML")
+            logger.exception("Error loading config from YAML")
             return cls.get_default()
     @classmethod
     def from_yaml_data(cls, yaml_data: yaml) -> T:
@@ -75,7 +77,6 @@ class ConfigBase(Generic[T], ABC):
     @classmethod
     def from_env(cls, prefix: str = "") -> T:
         """環境変数から設定を読み込む"""
-        logger = logging.getLogger(__name__)
         model_class = cls.get_model_class()
 
         try:
@@ -98,7 +99,6 @@ class ConfigBase(Generic[T], ABC):
     @classmethod
     def from_args(cls, args: dict[str, Any]) -> T:
         """コマンドライン引数から設定を読み込む"""
-        logger = logging.getLogger(__name__)
         model_class = cls.get_model_class()
 
         try:
@@ -164,7 +164,7 @@ class ConfigBase(Generic[T], ABC):
                 config = cls._merge_configs(config, yaml_config)
             except Exception:
 
-                logging.exception("Failed to load config from YAML")
+                logger.exception("Failed to load config from YAML")
 
         # 環境変数から読み込み
         try:
@@ -172,7 +172,7 @@ class ConfigBase(Generic[T], ABC):
             config = cls._merge_configs(config, env_config)
         except Exception:
 
-            logging.exception("Failed to load config from environment")
+            logger.exception("Failed to load config from environment")
 
         # コマンドライン引数から読み込み
         if args:
@@ -181,14 +181,14 @@ class ConfigBase(Generic[T], ABC):
                 config = cls._merge_configs(config, args_config)
             except Exception:
 
-                logging.exception("Failed to load config from arguments")
+                logger.exception("Failed to load config from arguments")
 
         # 設定を検証
         valid, errors = cls.validate(config)
         if not valid:
 
             for error in errors:
-                logging.error("Config validation error: %s", error)
+                logger.error("Config validation error: %s", error)
             raise ValueError("Config validation failed: " + ", ".join(errors))
 
         return config
@@ -214,7 +214,7 @@ class ConfigBase(Generic[T], ABC):
             return model_class.model_validate(base_dict)
 
         except Exception:
-            logging.exception("Error in _merge_configs")
+            logger.exception("Error in _merge_configs")
             return override
 
     @staticmethod
@@ -272,7 +272,7 @@ class ConfigBase(Generic[T], ABC):
                 config_data = yaml.safe_load(f)
 
             # 読み込んだデータをログ出力
-            logging.debug("Loaded YAML data: %s", config_data)
+            logger.debug("Loaded YAML data: %s", config_data)
 
             # config_dataがNoneの場合(空のYAMLファイル)はデフォルト値を返す
             if config_data is None:
@@ -281,26 +281,26 @@ class ConfigBase(Generic[T], ABC):
             # 指定されたルートキー以下のデータを取得
             if root_key in config_data:
                 root_data = config_data[root_key]
-                logging.debug("Root key '%s' data: %s", root_key, root_data)
+                logger.debug("Root key '%s' data: %s", root_key, root_data)
             else:
-                logging.warning("Root key %s not found in YAML file", root_key)
+                logger.warning("Root key %s not found in YAML file", root_key)
                 return cls.get_default()
 
             # Pydanticモデルを使って型変換
             model_class = cls.get_model_class()
             try:
                 result = model_class(**root_data)
-                logging.debug("Conversion successful: %s", result)
+                logger.debug("Conversion successful: %s", result)
             except Exception:
-                logging.exception("Model conversion error")
+                logger.exception("Model conversion error")
                 # 詳細なエラー情報を出力
                 import traceback
-                logging.exception(traceback.format_exc())
+                logger.exception(traceback.format_exc())
                 raise
             else:
                 return result
         except Exception:
-            logging.exception("Error loading config from YAML with root key %s", root_key)
+            logger.exception("Error loading config from YAML with root key %s", root_key)
             return cls.get_default()
 
     @classmethod
@@ -342,31 +342,31 @@ class ConfigBase(Generic[T], ABC):
         if yaml_path:
             try:
                 yaml_config = cls.from_yaml_with_root_key(yaml_path, root_key)
-                logging.debug("Loaded YAML config: %s", yaml_config)
+                logger.debug("Loaded YAML config: %s", yaml_config)
             except Exception:
-                logging.exception("Failed to load config from YAML")
+                logger.exception("Failed to load config from YAML")
 
         # 環境変数から読み込み
         env_config = cls.from_env(env_prefix)
-        logging.debug("Loaded environment config: %s", env_config)
+        logger.debug("Loaded environment config: %s", env_config)
 
         # コマンドライン引数から読み込み
         args_config = model_class()
         if args:
             args_config = cls.from_args(args)
-            logging.debug("Loaded args config: %s", args_config)
+            logger.debug("Loaded args config: %s", args_config)
 
         # 優先順位に従ってマージ: YAML → 環境変数 → コマンドライン引数
         result = cls._merge_configs(config, yaml_config)
         result = cls._merge_configs(result, env_config)
-        logging.debug("merge env config: %s", result)
+        logger.debug("merge env config: %s", result)
         result = cls._merge_configs(result, args_config)
 
         # 設定を検証
         valid, errors = cls.validate(result)
         if not valid:
             for error in errors:
-                logging.error("Config validation error: %s", error)
+                logger.error("Config validation error: %s", error)
             raise ValueError("Config validation failed: " + ", ".join(errors))
 
         return result

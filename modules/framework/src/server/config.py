@@ -1,8 +1,11 @@
+import logging
 import os
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
+
+logger = logging.getLogger(__name__)
 
 
 class FeatureConfig(BaseModel):
@@ -256,9 +259,7 @@ class ServerConfigLoader:
                 yaml_config = ServerConfig.from_yaml(yaml_path)
                 config = ServerConfigLoader._merge_configs(config, yaml_config)
             except Exception:
-                import logging
-
-                logging.exception("Failed to load config from YAML")
+                logger.exception("Failed to load config from YAML")
 
         # 環境変数から読み込み
         if env:
@@ -266,9 +267,7 @@ class ServerConfigLoader:
                 env_config = ServerConfig.from_env()
                 config = ServerConfigLoader._merge_configs(config, env_config)
             except Exception:
-                import logging
-
-                logging.exception("Failed to load config from environment")
+                logger.exception("Failed to load config from environment")
 
         # コマンドライン引数から読み込み
         if args:
@@ -276,9 +275,7 @@ class ServerConfigLoader:
                 args_config = ServerConfig.from_args(args)
                 config = ServerConfigLoader._merge_configs(config, args_config)
             except Exception:
-                import logging
-
-                logging.exception("Failed to load config from arguments")
+                logger.exception("Failed to load config from arguments")
 
         return config
 

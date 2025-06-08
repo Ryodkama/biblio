@@ -7,6 +7,7 @@ class NlpProcesserSettings(BaseModel):
     """記事収集サービスの設定"""
 
     gemini_api_key: str = ""
+    model: str = ""
 
 
 class NlpProcesserConfig(ConfigBase[NlpProcesserSettings]):
@@ -23,7 +24,8 @@ class NlpProcesserConfig(ConfigBase[NlpProcesserSettings]):
 
         # デフォルト設定を返す
         return NlpProcesserSettings(
-            gemini_api_key="",
+            gemini_api_key = "",
+            model = "",
         )
 
     @classmethod

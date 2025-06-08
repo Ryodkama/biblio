@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,7 +26,7 @@ def get_db_session() -> AsyncSession:
 async def get_article(
     article_id: int,
     request: Request,
-    session: AsyncSession = Depends(get_session),
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> dict:
     """特定の記事を取得する"""
     repository = ArticleRepository(session)
