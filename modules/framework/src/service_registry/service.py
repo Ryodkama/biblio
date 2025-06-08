@@ -6,6 +6,7 @@ from typing import Any, ClassVar, Generic, TypeVar
 
 import yaml
 from fastapi import APIRouter, FastAPI
+from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 from modules.framework.src.config.base import ConfigBase
@@ -77,7 +78,41 @@ class BibService(Generic[T]):
             title=f"{config.name} Service",
             description=config.settings.get("description", ""),
             version=config.settings.get("version", "1.0.0"),
+            generate_unique_id_function=cls._generate_operation_id,  # Operation ID 生成関数を設定
         )
+
+    @classmethod
+    def _generate_operation_id(cls, route: APIRoute) -> str:
+        """
+        FastAPIのOperation IDを生成するヘルパー関数。
+
+        サービス名、バージョン、パス、メソッドを含むユニークなIDを生成する。
+        """
+        service_name = cls.get_service_name()
+        # ルーターのprefixを取得
+        router_prefix = ""
+        # route.parentがAPIRouterインスタンスであることを確認
+        if hasattr(route, "parent") and isinstance(route.parent, APIRouter):
+            router_prefix = route.parent.prefix or ""
+
+        # パスパラメータをサニタイズ (例: {item_id} -> _item_id)
+        path = re.sub(r"\{([a-zA-Z0-9_]+)\}", r"_\1_", route.path).replace("/", "_")
+        # 先頭と末尾のアンダースコアを削除
+        path = path.strip("_")
+
+        # HTTPメソッドを取得し、小文字に変換
+        method = route.methods.copy().pop().lower() if route.methods else "get"  # デフォルトはget
+
+        # バージョン情報をパスから抽出 (例: /service_name/v1/...)
+        version_match = re.search(r"/(v\d+)/", router_prefix)
+        version = version_match.group(1) if version_match else "v1"  # デフォルトバージョン
+
+        # Operation IDを生成
+        # 例: article_collector_v1_get_articles
+        # 例: exercise_v1_post_exercises
+        # 例: exercise_v1_get_exercises__exercise_id_
+        # 無効な文字を置き換えてOperation IDを直接生成
+        return re.sub(r"[^a-zA-Z0-9_]", "_", f"{service_name}_{version}_{method}_{path}")
 
     @classmethod
     def register_router(cls, name: str, router: APIRouter, prefix: str = "", tags: list[str] | None = None, is_public: bool = True) -> None:
@@ -91,6 +126,9 @@ class BibService(Generic[T]):
             enabled=True,
             is_public=is_public,
         )
+
+        # ルーターにOperation ID生成関数を設定
+        router.generate_unique_id_function = cls._generate_operation_id
 
         # パブリックとインターナルインターフェースを分離して管理
         if is_public:
