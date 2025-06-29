@@ -12,6 +12,8 @@ from pydantic import BaseModel
 from modules.framework.src.config.base import ConfigBase
 from modules.framework.src.server.config import ServiceConfig
 
+logger = logging.getLogger(__name__)
+
 # サービス設定のための型変数
 T = TypeVar("T", bound=BaseModel)
 
@@ -56,9 +58,7 @@ class BibService(Generic[T]):
 
         # クラス名からサービス名を推測 (CamelCase -> snake_case)
         name = re.sub(r"(?<!^)(?=[A-Z])", "_", cls.__name__).lower()
-        if name.endswith("_service"):
-            name = name[:-8]  # "_service"の部分を削除
-        return name
+        return name.removesuffix("_service")  # "_service"の部分を削除
 
     @classmethod
     def get_app(cls) -> FastAPI:
@@ -133,11 +133,9 @@ class BibService(Generic[T]):
         # パブリックとインターナルインターフェースを分離して管理
         if is_public:
             cls._public_interfaces[name] = interface_config
-            logger = logging.getLogger(__name__)
             logger.info("Registered public interface: %s at %s", name, prefix)
         else:
             cls._internal_interfaces[name] = interface_config
-            logger = logging.getLogger(__name__)
             logger.info("Registered internal interface: %s at %s", name, prefix)
 
     @classmethod
@@ -227,7 +225,6 @@ class BibService(Generic[T]):
     def get_public_interfaces(cls) -> dict[str, APIInterfaceConfig]:
         """PublicAPIインターフェースを取得する"""
         result = {name: interface for name, interface in cls._public_interfaces.items() if interface.is_public and interface.enabled}
-        logger = logging.getLogger(__name__)
         logger.debug("Service %s public interfaces: %s", cls.get_service_name(), list(result.keys()))
 
         return result
@@ -237,7 +234,6 @@ class BibService(Generic[T]):
         """InternalAPIインターフェースを取得する"""
         result = {name: interface for name, interface in cls._internal_interfaces.items() if not interface.is_public and interface.enabled}
 
-        logger = logging.getLogger(__name__)
         logger.debug("Service %s internal interfaces: %s", cls.get_service_name(), list(result.keys()))
 
         return result
@@ -331,7 +327,7 @@ class BibService(Generic[T]):
                         cls._config = ServiceConfig(**config_data)
                         return
                 except Exception:
-                    logging.exception("Failed to load config for service %s", service_name)
+                    logger.exception("Failed to load config for service %s", service_name)
 
         # 設定ファイルが見つからない場合や読み込みに失敗した場合はデフォルト設定を使用
         cls._config = ServiceConfig(name=service_name)
@@ -392,7 +388,7 @@ class BibService(Generic[T]):
 
                     # サービス固有の設定をロード
                     env_prefix = f"{service_name.upper()}_"
-                    logging.debug("Loading service config using load_with_root_key from %s", config_path)
+                    logger.debug("Loading service config using load_with_root_key from %s", config_path)
 
                     # ここで明示的にload_with_root_keyを使用
                     cls._service_config = cls._service_config_class.load_with_root_key(
@@ -404,16 +400,16 @@ class BibService(Generic[T]):
 
                     # 設定がロードされたことを確認
                     if cls._service_config:
-                        logging.debug("Service config loaded successfully: %s", cls._service_config)
+                        logger.debug("Service config loaded successfully: %s", cls._service_config)
                 else:
-                    logging.warning("Config file not found: %s", config_path)
+                    logger.warning("Config file not found: %s", config_path)
                     cls._service_config = cls._service_config_class.get_default()
             else:
                 # デフォルト設定を使用
                 cls._service_config = cls._service_config_class.get_default()
 
         except Exception:
-            logging.exception("Error loading service config")
+            logger.exception("Error loading service config")
             # エラーが発生した場合はデフォルト設定を使用
             cls._service_config = cls._service_config_class.get_default()
 
@@ -431,12 +427,11 @@ class BibService(Generic[T]):
                 args_config,
             )
         except Exception:
-            logging.exception("Error applying config args")
+            logger.exception("Error applying config args")
 
     @classmethod
     def get_service_config(cls) -> T | None:
         """サービス固有の設定を取得する"""
-        logger = logging.getLogger(__name__)
         # 設定が未ロードかつ設定クラスが登録されている場合はロード
         logger.debug("Loading service config as it was not loaded yet")
         cls._load_service_config()
@@ -453,8 +448,6 @@ class BibService(Generic[T]):
                     例: ["src.services.article_collector.interfaces.api.v1.articles:public_router"]
 
         """
-        logger = logging.getLogger(__name__)
-
         logger.info("Registering %d public routers for %s", len(routers), cls.get_service_name())
 
         for router_path in routers:
@@ -502,8 +495,6 @@ class BibService(Generic[T]):
                     例: ["src.services.article_collector.interfaces.api.v1.internal.sync:router"]
 
         """
-        logger = logging.getLogger(__name__)
-
         logger.info("Registering %d internal routers for %s", len(routers), cls.get_service_name())
 
         for router_path in routers:

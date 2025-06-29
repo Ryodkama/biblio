@@ -23,6 +23,8 @@ dependencies = [
     "cryptography",
     "typer",
     "alembic",
+    "html2text",
+    "readability-lxml",
     "feedparser",
     "python-dateutil",
     "apscheduler",

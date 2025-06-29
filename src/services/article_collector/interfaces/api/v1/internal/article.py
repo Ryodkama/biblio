@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Request
 from pydantic import BaseModel
@@ -46,10 +47,10 @@ class ArticleResponse(BaseModel):
     articles: list[RSSArticle]
 
 # 同期的にRSS取得を実行するエンドポイント
-@router.post("/fetch-rss-sync", response_model=FetchRSSResponse)
+@router.post("/fetch-rss-sync")
 async def fetch_rss_sync(
     request : Request,
-    req: FetchRSSRequest = Body(...),
+    req: Annotated[FetchRSSRequest, Body(...)],
 ) -> FetchRSSResponse:
     """
     指定されたRSS設定で記事を同期的に取得します。
@@ -78,11 +79,11 @@ class FetchResponse(BaseModel):
     message: str
 
 # 手動でRSS取得を実行するエンドポイント
-@router.post("/fetch-rss", response_model=FetchResponse)
+@router.post("/fetch-rss")
 async def fetch_rss(
     background_tasks: BackgroundTasks,
-    config: RSSConfig = Body(...),
-    session: AsyncSession = Depends(get_session),
+    config: Annotated[RSSConfig, Body(...)],
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> FetchResponse:
     """
     指定されたRSS設定で記事を非同期的に取得します。
