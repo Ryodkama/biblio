@@ -76,8 +76,8 @@ async def create_exercise(
 @public_router.get("/exercises")
 async def get_exercises(
     session: Annotated[AsyncSession, Depends(get_session)],
-    skip: Annotated[int, Query(0, ge=0)],
-    limit: Annotated[int, Query(10, ge=1, le=100)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
 ) -> list[ExerciseResponse]:
     """エクササイズの一覧を取得する"""
     uow = ExerciseUnitOfWork(lambda: session)  # セッションを使用してUoWを作成
