@@ -78,7 +78,6 @@ class Article(BaseModel):
     source_id: SourceId
     summary: str | None = None
     tags: list[TagId] = []
-    vector_embedding: list[float] | None = None
     created_at: datetime = Field(default_factory=datetime.now)
 
     @classmethod

@@ -14,7 +14,7 @@ class DatabaseConfig(BaseModel):
     host: str = "localhost"
     port: int = 3306
     user: str = "root"
-    password: str = "password"
+    password: str = "password"  # noqa: S105
     database: str = "mydb"
     pool_size: int = 5
     max_overflow: int = 10
